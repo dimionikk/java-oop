@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Тести класу {@link Employee}: перевірка вхідних даних.
+ * Тести класу {@link Employee}: перевірка вхідних даних і виведення.
  */
 class EmployeeTest {
 
@@ -78,5 +78,16 @@ class EmployeeTest {
                 () -> new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan.mail.com"));
 
         assertTrue(e.getMessage().contains("Email"));
+    }
+
+    /**
+     * toString() повертає всі поля працівника.
+     */
+    @Test
+    void shouldReturnAllFieldsInToString() {
+        Employee employee = validEmployee();
+
+        assertEquals("Employee{name='Дмитро', position=Розробник, age=19, salary=30000.0, "
+                + "email='test952@gmail.com'}", employee.toString());
     }
 }
