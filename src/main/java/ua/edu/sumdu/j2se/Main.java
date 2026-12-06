@@ -1,6 +1,7 @@
 package ua.edu.sumdu.j2se;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -11,20 +12,38 @@ import java.util.Scanner;
  * до головного меню.
  * Усі працівники зберігаються в об'єкті {@link Company}, який зчитується з файлу
  * під час запуску і записується назад під час виходу.
+ * Кожен працівник, створений через меню, додатково зберігається в базі даних
+ * через {@link DatabaseManager}.
  */
 public class Main {
     private static final String FILE_NAME = "input.txt";
 
     /**
-     * Точка входу. Виводить інформаційну шапку, зчитує компанію з файлу
-     * і показує меню, доки користувач не обере вихід.
+     * Точка входу. Виводить інформаційну шапку, зчитує параметри підключення до БД
+     * і компанію з файлу, показує меню, доки користувач не обере вихід.
      * Перед завершенням записує компанію у файл.
-     * Якщо компанію зчитати не вдалося, виводить причину і завершує роботу.
+     * Якщо шлях до конфігурації не передано або конфігурацію чи компанію
+     * зчитати не вдалося, виводить причину і завершує роботу.
      *
-     * @param args аргументи командного рядка (не використовуються)
+     * @param args аргументи командного рядка: args[0] — шлях до файлу конфігурації БД
      */
     public static void main(String[] args) {
         printHeader();
+
+        if (args.length == 0) {
+            System.out.println("Не вказано шлях до файлу конфігурації БД в аргументах запуску.");
+            System.out.println("Роботу завершено.");
+            return;
+        }
+
+        DatabaseManager database;
+        try {
+            database = new DatabaseManager(args[0]);
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Не вдалося зчитати конфігурацію БД з файлу " + args[0] + ": " + e.getMessage());
+            System.out.println("Роботу завершено.");
+            return;
+        }
 
         Company company;
         try {
@@ -47,7 +66,7 @@ public class Main {
 
             switch (choice) {
                 case 1 -> showSearchMenu(scanner, company);
-                case 2 -> showCreateMenu(scanner, company);
+                case 2 -> showCreateMenu(scanner, company, database);
                 case 3 -> printCompany(company);
                 case 0 -> {
                     EmployeeFileStorage.saveCompany(company, FILE_NAME);
@@ -76,10 +95,11 @@ public class Main {
      * Показує меню вибору типу працівника і створює працівника обраного типу.
      * Пункт 0 повертає до головного меню без створення об'єкта.
      *
-     * @param scanner джерело введення
-     * @param company компанія, до якої додається працівник
+     * @param scanner  джерело введення
+     * @param company  компанія, до якої додається працівник
+     * @param database база даних, у якій зберігається створений працівник
      */
-    private static void showCreateMenu(Scanner scanner, Company company) {
+    private static void showCreateMenu(Scanner scanner, Company company, DatabaseManager database) {
         System.out.println();
         System.out.println("Тип працівника:");
         System.out.println("1 - Звичайний працівник");
@@ -91,11 +111,11 @@ public class Main {
         int choice = readInt(scanner, "Ваш вибір: ");
 
         switch (choice) {
-            case 1 -> createEmployee(scanner, company);
-            case 2 -> createContractEmployee(scanner, company);
-            case 3 -> createFullTimeEmployee(scanner, company);
-            case 4 -> createIntern(scanner, company);
-            case 5 -> createTeamLead(scanner, company);
+            case 1 -> createEmployee(scanner, company, database);
+            case 2 -> createContractEmployee(scanner, company, database);
+            case 3 -> createFullTimeEmployee(scanner, company, database);
+            case 4 -> createIntern(scanner, company, database);
+            case 5 -> createTeamLead(scanner, company, database);
             case 0 -> System.out.println("Повернення до головного меню.");
             default -> System.out.println("Немає такого типу працівника.");
         }
@@ -105,11 +125,13 @@ public class Main {
      * Зчитує дані працівника і кількість з клавіатури та додає працівника до компанії.
      * Якщо дані не проходять перевірку в {@link Employee} або кількість некоректна,
      * виводить повідомлення про помилку і нічого не додає.
+     * Доданого працівника зберігає в базі даних.
      *
-     * @param scanner джерело введення
-     * @param company компанія, до якої додається працівник
+     * @param scanner  джерело введення
+     * @param company  компанія, до якої додається працівник
+     * @param database база даних, у якій зберігається працівник
      */
-    private static void createEmployee(Scanner scanner, Company company) {
+    private static void createEmployee(Scanner scanner, Company company, DatabaseManager database) {
         String name = readText(scanner, "  Ім'я: ");
         Position position = readPosition(scanner);
         int age = readInt(scanner, "  Вік: ");
@@ -121,6 +143,7 @@ public class Main {
             Employee employee = new Employee(name, position, age, salary, email);
             company.addNewEmployee(employee, quantity);
             System.out.println("Працівника додано. Кількість: " + company.getQuantity(employee) + ".");
+            saveToDatabase(database, employee);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
@@ -130,11 +153,13 @@ public class Main {
      * Зчитує дані працівника за контрактом і кількість з клавіатури та додає його до компанії.
      * Якщо дані не проходять перевірку в {@link ContractEmployee} або кількість некоректна,
      * виводить повідомлення про помилку і нічого не додає.
+     * Доданого працівника зберігає в базі даних.
      *
-     * @param scanner джерело введення
-     * @param company компанія, до якої додається працівник
+     * @param scanner  джерело введення
+     * @param company  компанія, до якої додається працівник
+     * @param database база даних, у якій зберігається працівник
      */
-    private static void createContractEmployee(Scanner scanner, Company company) {
+    private static void createContractEmployee(Scanner scanner, Company company, DatabaseManager database) {
         String name = readText(scanner, "  Ім'я: ");
         Position position = readPosition(scanner);
         int age = readInt(scanner, "  Вік: ");
@@ -148,6 +173,7 @@ public class Main {
             company.addNewEmployee(employee, quantity);
             System.out.println("Працівника за контрактом додано. Кількість: "
                     + company.getQuantity(employee) + ".");
+            saveToDatabase(database, employee);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
@@ -157,11 +183,13 @@ public class Main {
      * Зчитує дані штатного працівника і кількість з клавіатури та додає його до компанії.
      * Якщо дані не проходять перевірку в {@link FullTimeEmployee} або кількість некоректна,
      * виводить повідомлення про помилку і нічого не додає.
+     * Доданого працівника зберігає в базі даних.
      *
-     * @param scanner джерело введення
-     * @param company компанія, до якої додається працівник
+     * @param scanner  джерело введення
+     * @param company  компанія, до якої додається працівник
+     * @param database база даних, у якій зберігається працівник
      */
-    private static void createFullTimeEmployee(Scanner scanner, Company company) {
+    private static void createFullTimeEmployee(Scanner scanner, Company company, DatabaseManager database) {
         String name = readText(scanner, "  Ім'я: ");
         Position position = readPosition(scanner);
         int age = readInt(scanner, "  Вік: ");
@@ -175,6 +203,7 @@ public class Main {
             company.addNewEmployee(employee, quantity);
             System.out.println("Штатного працівника додано. Кількість: "
                     + company.getQuantity(employee) + ".");
+            saveToDatabase(database, employee);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
@@ -184,11 +213,13 @@ public class Main {
      * Зчитує дані стажиста і кількість з клавіатури та додає його до компанії.
      * Якщо дані не проходять перевірку в {@link Intern} або кількість некоректна,
      * виводить повідомлення про помилку і нічого не додає.
+     * Доданого стажиста зберігає в базі даних.
      *
-     * @param scanner джерело введення
-     * @param company компанія, до якої додається стажист
+     * @param scanner  джерело введення
+     * @param company  компанія, до якої додається стажист
+     * @param database база даних, у якій зберігається стажист
      */
-    private static void createIntern(Scanner scanner, Company company) {
+    private static void createIntern(Scanner scanner, Company company, DatabaseManager database) {
         String name = readText(scanner, "  Ім'я: ");
         Position position = readPosition(scanner);
         int age = readInt(scanner, "  Вік: ");
@@ -202,6 +233,7 @@ public class Main {
             Employee employee = new Intern(name, position, age, salary, email, contractMonths, university);
             company.addNewEmployee(employee, quantity);
             System.out.println("Стажиста додано. Кількість: " + company.getQuantity(employee) + ".");
+            saveToDatabase(database, employee);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
@@ -211,11 +243,13 @@ public class Main {
      * Зчитує дані тімліда і кількість з клавіатури та додає його до компанії.
      * Якщо дані не проходять перевірку в {@link TeamLead} або кількість некоректна,
      * виводить повідомлення про помилку і нічого не додає.
+     * Доданого тімліда зберігає в базі даних.
      *
-     * @param scanner джерело введення
-     * @param company компанія, до якої додається тімлід
+     * @param scanner  джерело введення
+     * @param company  компанія, до якої додається тімлід
+     * @param database база даних, у якій зберігається тімлід
      */
-    private static void createTeamLead(Scanner scanner, Company company) {
+    private static void createTeamLead(Scanner scanner, Company company, DatabaseManager database) {
         String name = readText(scanner, "  Ім'я: ");
         Position position = readPosition(scanner);
         int age = readInt(scanner, "  Вік: ");
@@ -229,8 +263,25 @@ public class Main {
             Employee employee = new TeamLead(name, position, age, salary, email, bonus, teamSize);
             company.addNewEmployee(employee, quantity);
             System.out.println("Тімліда додано. Кількість: " + company.getQuantity(employee) + ".");
+            saveToDatabase(database, employee);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Зберігає працівника в базі даних. Якщо підключитися до БД або виконати
+     * запит не вдалося, виводить причину; працівник при цьому лишається в компанії.
+     *
+     * @param database база даних, у якій зберігається працівник
+     * @param employee працівник для збереження
+     */
+    private static void saveToDatabase(DatabaseManager database, Employee employee) {
+        try {
+            database.saveEmployee(employee);
+            System.out.println("Працівника збережено в БД.");
+        } catch (SQLException e) {
+            System.out.println("Не вдалося зберегти працівника в БД: " + e.getMessage());
         }
     }
 
