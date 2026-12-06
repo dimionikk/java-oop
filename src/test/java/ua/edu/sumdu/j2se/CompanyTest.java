@@ -1,0 +1,234 @@
+package ua.edu.sumdu.j2se;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Тести класу {@link Company}: створення, додавання працівників з урахуванням кількості,
+ * захист колекції від змін ззовні і методи пошуку.
+ */
+class CompanyTest {
+
+    /**
+     * Створює список з працівниками всіх п'яти типів.
+     *
+     * @return список працівників
+     */
+    private List<Employee> employees() {
+        List<Employee> employees = new ArrayList<>();
+        employees.add(new Employee("Іван Петренко", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"));
+        employees.add(new ContractEmployee("Олена Коваль", Position.TESTER, 30, 25000.0, "olena@mail.com",
+                12));
+        employees.add(new FullTimeEmployee("Петро Сидоренко", Position.MANAGER, 40, 40000.0,
+                "petro@mail.com", 10000.0));
+        employees.add(new Intern("Анна Мельник", Position.DEVELOPER, 20, 15000.0, "anna@mail.com", 6,
+                "СумДУ"));
+        employees.add(new TeamLead("Максим Бондар", Position.DEVELOPER, 35, 60000.0, "maksym@mail.com",
+                20000.0, 5));
+        return employees;
+    }
+
+    /**
+     * Створює компанію, до якої кожен працівник зі списку додано з кількістю 1.
+     *
+     * @param employees працівники для додавання
+     * @return компанія з працівниками
+     */
+    private Company companyWith(List<Employee> employees) {
+        Company company = new Company("IT Solutions");
+        for (Employee employee : employees) {
+            company.addNewEmployee(employee, 1);
+        }
+        return company;
+    }
+
+    /**
+     * Нова компанія має назву без пробілів по краях і не має працівників.
+     */
+    @Test
+    void shouldCreateCompanyWithoutEmployees() {
+        Company company = new Company("  IT Solutions  ");
+
+        assertEquals("IT Solutions", company.getName());
+        assertTrue(company.getEmployees().isEmpty());
+    }
+
+    /**
+     * Порожня назва в конструкторі або сетері спричиняє виняток.
+     */
+    @Test
+    void shouldThrowExceptionWhenNameIsBlank() {
+        Company company = new Company("IT Solutions");
+
+        assertThrows(IllegalArgumentException.class, () -> new Company(" "));
+        assertThrows(IllegalArgumentException.class, () -> company.setName(null));
+        assertEquals("IT Solutions", company.getName());
+    }
+
+    /**
+     * Новий працівник додається окремим записом із заданою кількістю.
+     */
+    @Test
+    void shouldAddNewEmployeeWithQuantity() {
+        Company company = new Company("IT Solutions");
+        Employee employee = employees().get(0);
+
+        company.addNewEmployee(employee, 3);
+
+        assertEquals(1, company.getEmployees().size());
+        assertEquals(3, company.getQuantity(employee));
+    }
+
+    /**
+     * Повторне додавання такого самого працівника не створює нового запису,
+     * а збільшує кількість, навіть якщо це інший об'єкт з тими самими даними.
+     */
+    @Test
+    void shouldIncreaseQuantityWhenEmployeeAlreadyExists() {
+        Company company = new Company("IT Solutions");
+        Employee employee = new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com");
+        Employee sameData = new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com");
+
+        company.addNewEmployee(employee, 2);
+        company.addNewEmployee(sameData, 3);
+
+        assertEquals(1, company.getEmployees().size());
+        assertEquals(5, company.getQuantity(employee));
+    }
+
+    /**
+     * Працівники різних типів з однаковими базовими даними зберігаються окремими записами.
+     */
+    @Test
+    void shouldKeepDifferentTypesAsSeparateRecords() {
+        Company company = new Company("IT Solutions");
+        Employee employee = new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com");
+        Employee fullTime = new FullTimeEmployee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
+                5000.0);
+
+        company.addNewEmployee(employee, 1);
+        company.addNewEmployee(fullTime, 2);
+
+        assertEquals(2, company.getEmployees().size());
+        assertEquals(1, company.getQuantity(employee));
+        assertEquals(2, company.getQuantity(fullTime));
+    }
+
+    /**
+     * Працівник null або не додатна кількість спричиняють виняток, і компанія не змінюється.
+     */
+    @Test
+    void shouldThrowExceptionWhenInvalidEmployeeOrQuantity() {
+        Company company = new Company("IT Solutions");
+        Employee employee = employees().get(0);
+
+        assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(null, 1));
+        assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(employee, 0));
+        assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(employee, -2));
+        assertTrue(company.getEmployees().isEmpty());
+    }
+
+    /**
+     * Для працівника, якого немає в компанії, кількість дорівнює нулю.
+     */
+    @Test
+    void shouldReturnZeroQuantityWhenEmployeeMissing() {
+        List<Employee> employees = employees();
+        Company company = new Company("IT Solutions");
+        company.addNewEmployee(employees.get(0), 1);
+
+        assertEquals(0, company.getQuantity(employees.get(1)));
+    }
+
+    /**
+     * Зміна списку, отриманого через getEmployees, не змінює компанію.
+     */
+    @Test
+    void shouldNotChangeCompanyWhenReturnedListChanged() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees);
+
+        company.getEmployees().clear();
+        company.getEmployees().add(new Employee("Інший", Position.ANALYST, 30, 1000.0, "other@mail.com"));
+
+        assertEquals(employees, company.getEmployees());
+    }
+
+    /**
+     * Пошук за ім'ям знаходить усіх, чиє ім'я містить текст, незалежно від регістру.
+     */
+    @Test
+    void shouldFindByPartOfNameIgnoringCase() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees);
+
+        List<Employee> expected = new ArrayList<>();
+        expected.add(employees.get(0));
+        expected.add(employees.get(2));
+        assertEquals(expected, company.findByName("ПЕТР"));
+    }
+
+    /**
+     * Пошук за посадою знаходить усіх працівників з цією посадою.
+     */
+    @Test
+    void shouldFindByPosition() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees);
+
+        List<Employee> expected = new ArrayList<>();
+        expected.add(employees.get(0));
+        expected.add(employees.get(3));
+        expected.add(employees.get(4));
+        assertEquals(expected, company.findByPosition(Position.DEVELOPER));
+    }
+
+    /**
+     * Пошук за зарплатою включає працівників, зарплата яких дорівнює межам діапазону.
+     */
+    @Test
+    void shouldFindBySalaryRangeIncludingBounds() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees);
+
+        List<Employee> expected = new ArrayList<>();
+        expected.add(employees.get(0));
+        expected.add(employees.get(1));
+        expected.add(employees.get(2));
+        assertEquals(expected, company.findBySalaryRange(25000.0, 40000.0));
+    }
+
+    /**
+     * Якщо жоден працівник не підходить, кожен метод пошуку повертає порожній список.
+     */
+    @Test
+    void shouldReturnEmptyListWhenNothingFound() {
+        Company company = companyWith(employees());
+
+        assertTrue(company.findByName("Ярослав").isEmpty());
+        assertTrue(company.findByPosition(Position.DESIGNER).isEmpty());
+        assertTrue(company.findBySalaryRange(70000.0, 90000.0).isEmpty());
+    }
+
+    /**
+     * Після пошуку компанія містить тих самих працівників у тому самому порядку
+     * і з тими самими кількостями.
+     */
+    @Test
+    void shouldNotChangeCompanyDuringSearch() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees);
+        company.addNewEmployee(employees.get(0), 2);
+
+        company.findByName("петр");
+        company.findByPosition(Position.DEVELOPER);
+        company.findBySalaryRange(25000.0, 40000.0);
+
+        assertEquals(employees, company.getEmployees());
+        assertEquals(3, company.getQuantity(employees.get(0)));
+    }
+}

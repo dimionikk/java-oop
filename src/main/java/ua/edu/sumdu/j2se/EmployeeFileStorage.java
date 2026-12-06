@@ -2,40 +2,36 @@ package ua.edu.sumdu.j2se;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
- * Збереження працівників у текстовий файл і читання їх з файлу.
- * Кожен працівник займає один рядок у форматі {@link Employee#toFileLine()}:
- * назва класу, потім значення полів через {@link Employee#SEPARATOR}
- * у порядку параметрів конструктора.
+ * Збереження компанії у текстовий файл і читання її з файлу.
+ * Перший рядок файлу містить дані компанії у форматі {@code Company;Назва}.
+ * Кожен наступний рядок — кількість, а потім працівник у форматі
+ * {@link Employee#toFileLine()}: назва класу і значення полів
+ * через {@link Employee#SEPARATOR} у порядку параметрів конструктора.
  */
 public class EmployeeFileStorage {
+    private static final String COMPANY_TYPE = "Company";
 
     /**
-     * Зчитує працівників з файлу і повертає їх у новому списку.
-     * Порожні рядки пропускаються. Рядок з некоректними даними
+     * Зчитує компанію з файлу. Перший непорожній рядок має містити дані компанії,
+     * кожен наступний — кількість і працівника, якого додано через
+     * {@link Company#addNewEmployee(Employee, int)}. Однакові працівники
+     * об'єднуються в один запис із сумою кількостей. Рядок з некоректними даними
      * пропускається з повідомленням, решта рядків зчитується далі.
-     * Якщо файлу немає, повертає порожній список.
      *
      * @param fileName шлях до файлу
-     * @return список зчитаних працівників
+     * @return зчитана компанія
+     * @throws IOException              якщо файл не знайдено або не вдалося прочитати
+     * @throws IllegalArgumentException якщо у файлі немає коректних даних компанії
      */
-    public static List<Employee> load(String fileName) {
-        List<Employee> employees = new ArrayList<>();
-        File file = new File(fileName);
-        if (!file.exists()) {
-            System.out.println("Файл " + fileName + " не знайдено, список порожній.");
-            return employees;
-        }
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8))) {
+    public static Company loadCompany(String fileName) throws IOException {
+        Company company = null;
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName, StandardCharsets.UTF_8))) {
             String line;
             int lineNumber = 0;
             while ((line = reader.readLine()) != null) {
@@ -43,38 +39,80 @@ public class EmployeeFileStorage {
                 if (line.isBlank()) {
                     continue;
                 }
-                try {
-                    employees.add(parseLine(line));
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Рядок " + lineNumber + " пропущено: " + e.getMessage());
+                if (company == null) {
+                    company = parseCompany(line);
+                } else {
+                    try {
+                        addEmployeeLine(company, line);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Рядок " + lineNumber + " пропущено: " + e.getMessage());
+                    }
                 }
             }
-        } catch (IOException e) {
-            System.out.println("Помилка читання файлу " + fileName + ": " + e.getMessage());
         }
-        System.out.println("Зчитано працівників з файлу " + fileName + ": " + employees.size() + ".");
-        return employees;
+        if (company == null) {
+            throw new IllegalArgumentException("Файл " + fileName + " не містить даних компанії.");
+        }
+        System.out.println("Зчитано компанію \"" + company.getName() + "\" з файлу " + fileName
+                + ", працівників: " + company.getEmployees().size() + ".");
+        return company;
     }
 
     /**
-     * Записує всіх працівників у файл, по одному на рядок.
+     * Записує компанію у файл: спочатку рядок з назвою компанії,
+     * потім по рядку на кожного працівника з його кількістю.
      * Попередній вміст файлу замінюється. Якщо записати файл не вдалося,
      * виводить повідомлення про помилку.
      *
-     * @param employees список працівників для збереження
-     * @param fileName  шлях до файлу
+     * @param company  компанія для збереження
+     * @param fileName шлях до файлу
      */
-    public static void save(List<Employee> employees, String fileName) {
+    public static void saveCompany(Company company, String fileName) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName, StandardCharsets.UTF_8))) {
-            for (Employee employee : employees) {
-                writer.write(employee.toFileLine());
+            writer.write(COMPANY_TYPE + Employee.SEPARATOR + company.getName());
+            writer.newLine();
+            for (Employee employee : company.getEmployees()) {
+                writer.write(company.getQuantity(employee) + Employee.SEPARATOR + employee.toFileLine());
                 writer.newLine();
             }
         } catch (IOException e) {
             System.out.println("Помилка запису у файл " + fileName + ": " + e.getMessage());
             return;
         }
-        System.out.println("Збережено працівників у файл " + fileName + ": " + employees.size() + ".");
+        System.out.println("Збережено компанію \"" + company.getName() + "\" у файл " + fileName
+                + ", працівників: " + company.getEmployees().size() + ".");
+    }
+
+    /**
+     * Створює компанію з рядка у форматі {@code Company;Назва}.
+     *
+     * @param line рядок файлу
+     * @return створена компанія
+     * @throws IllegalArgumentException якщо рядок має інший формат або назва порожня
+     */
+    private static Company parseCompany(String line) {
+        String[] parts = line.split(Employee.SEPARATOR, -1);
+        if (parts.length != 2 || !parts[0].trim().equals(COMPANY_TYPE)) {
+            throw new IllegalArgumentException("Перший рядок файлу має бути у форматі "
+                    + COMPANY_TYPE + Employee.SEPARATOR + "Назва.");
+        }
+        return new Company(parts[1]);
+    }
+
+    /**
+     * Розбирає рядок з кількістю і працівником та додає працівника до компанії.
+     *
+     * @param company компанія, до якої додається працівник
+     * @param line    рядок файлу: кількість, потім працівник у форматі {@link Employee#toFileLine()}
+     * @throws IllegalArgumentException якщо кількість або дані працівника некоректні
+     */
+    private static void addEmployeeLine(Company company, String line) {
+        String[] parts = line.split(Employee.SEPARATOR, 2);
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Рядок має містити кількість і дані працівника.");
+        }
+        int quantity = parseInt(parts[0], "Кількість");
+        company.addNewEmployee(parseLine(parts[1]), quantity);
     }
 
     /**

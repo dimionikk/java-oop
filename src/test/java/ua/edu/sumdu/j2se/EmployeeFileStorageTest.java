@@ -12,8 +12,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Тести класу {@link EmployeeFileStorage}: формат запису у файл,
- * відновлення всіх типів працівників, відсутній файл і некоректні рядки.
+ * Тести класу {@link EmployeeFileStorage}: формат запису компанії у файл,
+ * відновлення компанії з усіма типами працівників і кількостями,
+ * об'єднання однакових працівників, некоректні рядки і відсутні дані компанії.
  */
 class EmployeeFileStorageTest {
 
@@ -41,85 +42,154 @@ class EmployeeFileStorageTest {
     }
 
     /**
-     * Кожен працівник записується одним рядком: тип і поля через роздільник.
+     * Створює компанію з працівниками всіх п'яти типів і різною кількістю.
+     *
+     * @return компанія з працівниками
+     */
+    private Company companyWithAllTypes() {
+        Company company = new Company("IT Solutions");
+        List<Employee> employees = allTypes();
+        for (int i = 0; i < employees.size(); i++) {
+            company.addNewEmployee(employees.get(i), i + 1);
+        }
+        return company;
+    }
+
+    /**
+     * Компанія записується рядком з назвою, а кожен працівник — рядком з кількістю на початку.
      */
     @Test
-    void shouldWriteOneLinePerEmployee() throws IOException {
+    void shouldWriteCompanyLineAndQuantities() throws IOException {
         Path file = tempDir.resolve("input.txt");
-        List<Employee> employees = new ArrayList<>();
-        employees.add(new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"));
-        employees.add(new TeamLead("Максим", Position.DEVELOPER, 35, 60000.0, "maksym@mail.com",
-                20000.0, 5));
+        Company company = new Company("IT Solutions");
+        company.addNewEmployee(new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"), 2);
+        company.addNewEmployee(new TeamLead("Максим", Position.DEVELOPER, 35, 60000.0, "maksym@mail.com",
+                20000.0, 5), 1);
 
-        EmployeeFileStorage.save(employees, file.toString());
+        EmployeeFileStorage.saveCompany(company, file.toString());
 
         List<String> expected = new ArrayList<>();
-        expected.add("Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
-        expected.add("TeamLead;Максим;DEVELOPER;35;60000.0;maksym@mail.com;20000.0;5");
+        expected.add("Company;IT Solutions");
+        expected.add("2;Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
+        expected.add("1;TeamLead;Максим;DEVELOPER;35;60000.0;maksym@mail.com;20000.0;5");
         assertEquals(expected, Files.readAllLines(file));
     }
 
     /**
-     * Після запису і читання виходять ті самі об'єкти тих самих класів.
+     * Після запису і читання виходить компанія з тією самою назвою,
+     * тими самими працівниками тих самих класів і тими самими кількостями.
      */
     @Test
-    void shouldRestoreAllTypesAfterSaveAndLoad() {
+    void shouldRestoreCompanyAfterSaveAndLoad() throws IOException {
         String file = tempDir.resolve("input.txt").toString();
-        List<Employee> employees = allTypes();
+        Company company = companyWithAllTypes();
 
-        EmployeeFileStorage.save(employees, file);
-        List<Employee> loaded = EmployeeFileStorage.load(file);
+        EmployeeFileStorage.saveCompany(company, file);
+        Company loaded = EmployeeFileStorage.loadCompany(file);
 
-        assertEquals(employees, loaded);
-        assertInstanceOf(Intern.class, loaded.get(3));
-        assertInstanceOf(TeamLead.class, loaded.get(4));
+        assertEquals(company, loaded);
+        assertInstanceOf(Intern.class, loaded.getEmployees().get(3));
+        assertEquals(5, loaded.getQuantity(loaded.getEmployees().get(4)));
     }
 
     /**
      * Повторний запис замінює старий вміст файлу.
      */
     @Test
-    void shouldReplaceOldContentWhenSaving() {
+    void shouldReplaceOldContentWhenSavingCompany() throws IOException {
         String file = tempDir.resolve("input.txt").toString();
-        List<Employee> employees = allTypes();
-        EmployeeFileStorage.save(employees, file);
+        EmployeeFileStorage.saveCompany(companyWithAllTypes(), file);
 
-        employees.remove(0);
-        EmployeeFileStorage.save(employees, file);
+        Company company = new Company("Нова компанія");
+        company.addNewEmployee(new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"), 4);
+        EmployeeFileStorage.saveCompany(company, file);
 
-        assertEquals(employees, EmployeeFileStorage.load(file));
+        assertEquals(company, EmployeeFileStorage.loadCompany(file));
     }
 
     /**
-     * Якщо файлу немає, повертається порожній список.
+     * Однакові працівники у файлі об'єднуються в один запис із сумою кількостей.
      */
     @Test
-    void shouldReturnEmptyListWhenFileMissing() {
-        String file = tempDir.resolve("missing.txt").toString();
-
-        assertTrue(EmployeeFileStorage.load(file).isEmpty());
-    }
-
-    /**
-     * Некоректні та порожні рядки пропускаються, коректні зчитуються.
-     */
-    @Test
-    void shouldSkipInvalidLines() throws IOException {
+    void shouldMergeSameEmployeesWhenLoadingCompany() throws IOException {
         Path file = tempDir.resolve("input.txt");
         List<String> lines = new ArrayList<>();
-        lines.add("Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
-        lines.add("");
-        lines.add("Manager;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
-        lines.add("Intern;Анна;DEVELOPER;20;15000.0;anna@mail.com;6");
-        lines.add("Employee;Іван;DEVELOPER;abc;30000.0;ivan@mail.com");
-        lines.add("Employee;Іван;BOSS;25;30000.0;ivan@mail.com");
-        lines.add("Employee;Іван;DEVELOPER;10;30000.0;ivan@mail.com");
-        lines.add("Intern;Анна;DEVELOPER;20;15000.0;anna@mail.com;6;СумДУ");
+        lines.add("Company;IT Solutions");
+        lines.add("2;Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
+        lines.add("3;Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
         Files.write(file, lines);
 
-        List<Employee> expected = new ArrayList<>();
-        expected.add(new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"));
-        expected.add(new Intern("Анна", Position.DEVELOPER, 20, 15000.0, "anna@mail.com", 6, "СумДУ"));
-        assertEquals(expected, EmployeeFileStorage.load(file.toString()));
+        Company company = EmployeeFileStorage.loadCompany(file.toString());
+
+        Employee ivan = new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com");
+        assertEquals(1, company.getEmployees().size());
+        assertEquals(5, company.getQuantity(ivan));
+    }
+
+    /**
+     * Порожні рядки і рядки з некоректною кількістю, невідомим типом, неправильною
+     * кількістю полів або некоректними даними працівника пропускаються, коректні зчитуються.
+     */
+    @Test
+    void shouldSkipInvalidLinesInCompanyFile() throws IOException {
+        Path file = tempDir.resolve("input.txt");
+        List<String> lines = new ArrayList<>();
+        lines.add("");
+        lines.add("Company;IT Solutions");
+        lines.add("1;Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
+        lines.add("abc;Employee;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
+        lines.add("0;Employee;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
+        lines.add("-1;Employee;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
+        lines.add("Employee;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
+        lines.add("2");
+        lines.add("1;Employee;Олег;BOSS;25;30000.0;oleg@mail.com");
+        lines.add("1;Manager;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
+        lines.add("1;Intern;Олег;DEVELOPER;20;15000.0;oleg@mail.com;6");
+        lines.add("1;Employee;Олег;DEVELOPER;10;30000.0;oleg@mail.com");
+        lines.add("");
+        lines.add("2;Intern;Анна;DEVELOPER;20;15000.0;anna@mail.com;6;СумДУ");
+        Files.write(file, lines);
+
+        Company company = EmployeeFileStorage.loadCompany(file.toString());
+
+        Company expected = new Company("IT Solutions");
+        expected.addNewEmployee(new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"), 1);
+        expected.addNewEmployee(new Intern("Анна", Position.DEVELOPER, 20, 15000.0, "anna@mail.com", 6,
+                "СумДУ"), 2);
+        assertEquals(expected, company);
+    }
+
+    /**
+     * Якщо файлу немає, читання компанії спричиняє IOException.
+     */
+    @Test
+    void shouldThrowExceptionWhenCompanyFileMissing() {
+        String file = tempDir.resolve("missing.txt").toString();
+
+        assertThrows(IOException.class, () -> EmployeeFileStorage.loadCompany(file));
+    }
+
+    /**
+     * Якщо файл порожній, перший рядок не є рядком компанії або назва порожня,
+     * читання компанії спричиняє виняток.
+     */
+    @Test
+    void shouldThrowExceptionWhenCompanyLineInvalid() throws IOException {
+        Path empty = tempDir.resolve("empty.txt");
+        Files.write(empty, new ArrayList<String>());
+        Path noCompany = tempDir.resolve("no-company.txt");
+        List<String> employeeOnly = new ArrayList<>();
+        employeeOnly.add("1;Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
+        Files.write(noCompany, employeeOnly);
+        Path blankName = tempDir.resolve("blank-name.txt");
+        List<String> blankNameLines = new ArrayList<>();
+        blankNameLines.add("Company; ");
+        Files.write(blankName, blankNameLines);
+
+        assertThrows(IllegalArgumentException.class, () -> EmployeeFileStorage.loadCompany(empty.toString()));
+        assertThrows(IllegalArgumentException.class,
+                () -> EmployeeFileStorage.loadCompany(noCompany.toString()));
+        assertThrows(IllegalArgumentException.class,
+                () -> EmployeeFileStorage.loadCompany(blankName.toString()));
     }
 }
