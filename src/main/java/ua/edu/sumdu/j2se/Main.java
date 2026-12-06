@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер програми: меню для створення відділів і працівників,
- * копіювання працівників, виведення списку працівників
- * і кількості створених об'єктів.
+ * Консольний драйвер програми: меню для створення звичайних працівників,
+ * працівників за контрактом і штатних працівників та виведення їх списку.
+ * Усі працівники зберігаються в одному списку типу {@link Employee}.
  */
 public class Main {
 
@@ -21,25 +21,22 @@ public class Main {
         printHeader();
 
         Scanner scanner = new Scanner(System.in);
-        List<Department> departments = new ArrayList<>();
         List<Employee> employees = new ArrayList<>();
 
         while (true) {
             System.out.println();
-            System.out.println("1 - Створити відділ");
-            System.out.println("2 - Створити працівника");
-            System.out.println("3 - Копіювати працівника");
+            System.out.println("1 - Створити працівника");
+            System.out.println("2 - Створити працівника за контрактом");
+            System.out.println("3 - Створити штатного працівника");
             System.out.println("4 - Вивести всіх працівників");
-            System.out.println("5 - Кількість створених працівників");
             System.out.println("0 - Вихід");
             int choice = readInt(scanner, "Ваш вибір: ");
 
             switch (choice) {
-                case 1 -> createDepartment(scanner, departments);
-                case 2 -> createEmployee(scanner, departments, employees);
-                case 3 -> copyEmployee(scanner, employees);
+                case 1 -> createEmployee(scanner, employees);
+                case 2 -> createContractEmployee(scanner, employees);
+                case 3 -> createFullTimeEmployee(scanner, employees);
                 case 4 -> printEmployees(employees);
-                case 5 -> System.out.println("Створено працівників: " + Employee.getCount());
                 case 0 -> {
                     System.out.println("Роботу завершено.");
                     return;
@@ -55,58 +52,30 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==================================================");
-        System.out.println("Практична робота №6");
-        System.out.println("Тема: Класи, статичні члени, агрегація, перерахування (enum)");
+        System.out.println("Практична робота №7");
+        System.out.println("Тема: Наслідування, поліморфізм, колекції (ArrayList)");
         System.out.println("Варіант: 4 (облік працівників)");
         System.out.println("Виконав: студент гр. ІН-41/2 Образцов Д.Є.");
         System.out.println("==================================================");
     }
 
     /**
-     * Зчитує назву відділу з клавіатури і додає відділ до списку.
-     * Якщо назва не проходить перевірку в {@link Department},
+     * Зчитує дані працівника з клавіатури і додає його до списку.
+     * Якщо дані не проходять перевірку в {@link Employee},
      * виводить повідомлення про помилку і нічого не додає.
      *
-     * @param scanner     джерело введення
-     * @param departments список, до якого додається відділ
+     * @param scanner   джерело введення
+     * @param employees список, до якого додається працівник
      */
-    private static void createDepartment(Scanner scanner, List<Department> departments) {
-        String name = readText(scanner, "  Назва відділу: ");
-
-        try {
-            departments.add(new Department(name));
-            System.out.println("Відділ додано.");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Зчитує дані працівника з клавіатури і додає його до списку.
-     * Працівнику призначається один з уже створених відділів.
-     * Якщо відділів немає або дані не проходять перевірку в {@link Employee},
-     * виводить повідомлення і нічого не додає.
-     *
-     * @param scanner     джерело введення
-     * @param departments список доступних відділів
-     * @param employees   список, до якого додається працівник
-     */
-    private static void createEmployee(Scanner scanner, List<Department> departments,
-                                       List<Employee> employees) {
-        if (departments.isEmpty()) {
-            System.out.println("Спочатку створіть хоча б один відділ.");
-            return;
-        }
-
+    private static void createEmployee(Scanner scanner, List<Employee> employees) {
         String name = readText(scanner, "  Ім'я: ");
         Position position = readPosition(scanner);
         int age = readInt(scanner, "  Вік: ");
         double salary = readDouble(scanner, "  Зарплата: ");
         String email = readText(scanner, "  Email: ");
-        Department department = readDepartment(scanner, departments);
 
         try {
-            employees.add(new Employee(name, position, age, salary, email, department));
+            employees.add(new Employee(name, position, age, salary, email));
             System.out.println("Працівника додано.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
@@ -114,28 +83,50 @@ public class Main {
     }
 
     /**
-     * Показує список працівників, зчитує номер обраного
-     * і додає до списку його копію, створену конструктором копіювання.
-     * Номер запитується повторно, доки він не потрапить у межі списку.
+     * Зчитує дані працівника за контрактом з клавіатури і додає його до списку.
+     * Якщо дані не проходять перевірку в {@link ContractEmployee},
+     * виводить повідомлення про помилку і нічого не додає.
      *
      * @param scanner   джерело введення
-     * @param employees список працівників, до якого додається копія
+     * @param employees список, до якого додається працівник
      */
-    private static void copyEmployee(Scanner scanner, List<Employee> employees) {
-        if (employees.isEmpty()) {
-            System.out.println("Немає працівників для копіювання.");
-            return;
+    private static void createContractEmployee(Scanner scanner, List<Employee> employees) {
+        String name = readText(scanner, "  Ім'я: ");
+        Position position = readPosition(scanner);
+        int age = readInt(scanner, "  Вік: ");
+        double salary = readDouble(scanner, "  Зарплата: ");
+        String email = readText(scanner, "  Email: ");
+        int contractMonths = readInt(scanner, "  Термін контракту (місяців): ");
+
+        try {
+            employees.add(new ContractEmployee(name, position, age, salary, email, contractMonths));
+            System.out.println("Працівника за контрактом додано.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
         }
-        printEmployees(employees);
-        while (true) {
-            int choice = readInt(scanner, "  Номер працівника: ");
-            if (choice >= 1 && choice <= employees.size()) {
-                Employee copy = new Employee(employees.get(choice - 1));
-                employees.add(copy);
-                System.out.println("Копію додано.");
-                return;
-            }
-            System.out.println("  Немає такого працівника.");
+    }
+
+    /**
+     * Зчитує дані штатного працівника з клавіатури і додає його до списку.
+     * Якщо дані не проходять перевірку в {@link FullTimeEmployee},
+     * виводить повідомлення про помилку і нічого не додає.
+     *
+     * @param scanner   джерело введення
+     * @param employees список, до якого додається працівник
+     */
+    private static void createFullTimeEmployee(Scanner scanner, List<Employee> employees) {
+        String name = readText(scanner, "  Ім'я: ");
+        Position position = readPosition(scanner);
+        int age = readInt(scanner, "  Вік: ");
+        double salary = readDouble(scanner, "  Зарплата: ");
+        String email = readText(scanner, "  Email: ");
+        double bonus = readDouble(scanner, "  Річна премія: ");
+
+        try {
+            employees.add(new FullTimeEmployee(name, position, age, salary, email, bonus));
+            System.out.println("Штатного працівника додано.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
         }
     }
 
@@ -191,28 +182,6 @@ public class Main {
                 return positions[choice - 1];
             }
             System.out.println("  Немає такої посади.");
-        }
-    }
-
-    /**
-     * Виводить список відділів і зчитує номер обраного,
-     * повторюючи запит, доки номер не потрапить у межі списку.
-     *
-     * @param scanner     джерело введення
-     * @param departments непорожній список відділів
-     * @return обраний відділ
-     */
-    private static Department readDepartment(Scanner scanner, List<Department> departments) {
-        System.out.println("  Відділ:");
-        for (int i = 0; i < departments.size(); i++) {
-            System.out.println("    " + (i + 1) + " - " + departments.get(i).getName());
-        }
-        while (true) {
-            int choice = readInt(scanner, "  Номер відділу: ");
-            if (choice >= 1 && choice <= departments.size()) {
-                return departments.get(choice - 1);
-            }
-            System.out.println("  Немає такого відділу.");
         }
     }
 
