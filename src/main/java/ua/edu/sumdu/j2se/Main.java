@@ -1,5 +1,6 @@
 package ua.edu.sumdu.j2se;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -222,6 +223,63 @@ public class Main {
         for (int i = 0; i < employees.size(); i++) {
             System.out.println((i + 1) + ". " + employees.get(i));
         }
+    }
+
+    /**
+     * Шукає працівників, ім'я яких містить заданий текст, без урахування регістру.
+     * Список працівників не змінюється.
+     *
+     * @param employees список працівників
+     * @param text      частина імені для пошуку
+     * @return новий список знайдених працівників, порожній, якщо збігів немає
+     */
+    static List<Employee> findByName(List<Employee> employees, String text) {
+        List<Employee> found = new ArrayList<>();
+        String query = text.toLowerCase();
+        for (Employee employee : employees) {
+            if (employee.getName().toLowerCase().contains(query)) {
+                found.add(employee);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Шукає працівників із заданою посадою.
+     * Список працівників не змінюється.
+     *
+     * @param employees список працівників
+     * @param position  посада для пошуку
+     * @return новий список знайдених працівників, порожній, якщо збігів немає
+     */
+    static List<Employee> findByPosition(List<Employee> employees, Position position) {
+        List<Employee> found = new ArrayList<>();
+        for (Employee employee : employees) {
+            if (employee.getPosition() == position) {
+                found.add(employee);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Шукає працівників, зарплата яких лежить у заданому діапазоні включно з межами.
+     * Список працівників не змінюється.
+     *
+     * @param employees список працівників
+     * @param minSalary нижня межа зарплати
+     * @param maxSalary верхня межа зарплати
+     * @return новий список знайдених працівників, порожній, якщо збігів немає
+     */
+    static List<Employee> findBySalaryRange(List<Employee> employees, double minSalary, double maxSalary) {
+        List<Employee> found = new ArrayList<>();
+        for (Employee employee : employees) {
+            double salary = employee.getSalary();
+            if (salary >= minSalary && salary <= maxSalary) {
+                found.add(employee);
+            }
+        }
+        return found;
     }
 
     /**
