@@ -38,23 +38,6 @@ public class Employee {
     }
 
     /**
-     * Конструктор копіювання: створює нового працівника з тими самими даними.
-     *
-     * @param other працівник, якого копіюють, не null
-     * @throws IllegalArgumentException якщо other дорівнює null
-     */
-    public Employee(Employee other) {
-        if (other == null) {
-            throw new IllegalArgumentException("Працівник для копіювання має бути заданий.");
-        }
-        this.name = other.name;
-        this.position = other.position;
-        this.age = other.age;
-        this.salary = other.salary;
-        this.email = other.email;
-    }
-
-    /**
      * Повертає ім'я працівника.
      *
      * @return ім'я

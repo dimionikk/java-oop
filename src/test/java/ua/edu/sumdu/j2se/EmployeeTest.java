@@ -5,8 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Тести класу {@link Employee}: перевірка вхідних даних
- * і конструктор копіювання.
+ * Тести класу {@link Employee}: перевірка вхідних даних.
  */
 class EmployeeTest {
 
@@ -79,38 +78,5 @@ class EmployeeTest {
                 () -> new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan.mail.com"));
 
         assertTrue(e.getMessage().contains("Email"));
-    }
-
-    /**
-     * Копія має ті самі дані, але є окремим об'єктом.
-     */
-    @Test
-    void shouldCreateEqualButSeparateCopy() {
-        Employee original = validEmployee();
-        Employee copy = new Employee(original);
-
-        assertEquals(original, copy);
-        assertNotSame(original, copy);
-    }
-
-    /**
-     * Зміна копії не впливає на оригінал.
-     */
-    @Test
-    void shouldNotChangeOriginalWhenCopyChanges() {
-        Employee original = validEmployee();
-        Employee copy = new Employee(original);
-
-        copy.setName("Олег");
-
-        assertEquals("Дмитро", original.getName());
-    }
-
-    /**
-     * Копіювання null спричиняє виняток.
-     */
-    @Test
-    void shouldThrowExceptionWhenCopyingNull() {
-        assertThrows(IllegalArgumentException.class, () -> new Employee(null));
     }
 }

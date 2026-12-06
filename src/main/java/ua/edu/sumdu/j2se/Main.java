@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер програми: меню для створення і копіювання працівників
- * та виведення списку працівників.
+ * Консольний драйвер програми: меню для створення працівників
+ * і виведення їх списку.
  */
 public class Main {
 
@@ -25,15 +25,13 @@ public class Main {
         while (true) {
             System.out.println();
             System.out.println("1 - Створити працівника");
-            System.out.println("2 - Копіювати працівника");
-            System.out.println("3 - Вивести всіх працівників");
+            System.out.println("2 - Вивести всіх працівників");
             System.out.println("0 - Вихід");
             int choice = readInt(scanner, "Ваш вибір: ");
 
             switch (choice) {
                 case 1 -> createEmployee(scanner, employees);
-                case 2 -> copyEmployee(scanner, employees);
-                case 3 -> printEmployees(employees);
+                case 2 -> printEmployees(employees);
                 case 0 -> {
                     System.out.println("Роботу завершено.");
                     return;
@@ -76,32 +74,6 @@ public class Main {
             System.out.println("Працівника додано.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Показує список працівників, зчитує номер обраного
-     * і додає до списку його копію, створену конструктором копіювання.
-     * Номер запитується повторно, доки він не потрапить у межі списку.
-     *
-     * @param scanner   джерело введення
-     * @param employees список працівників, до якого додається копія
-     */
-    private static void copyEmployee(Scanner scanner, List<Employee> employees) {
-        if (employees.isEmpty()) {
-            System.out.println("Немає працівників для копіювання.");
-            return;
-        }
-        printEmployees(employees);
-        while (true) {
-            int choice = readInt(scanner, "  Номер працівника: ");
-            if (choice >= 1 && choice <= employees.size()) {
-                Employee copy = new Employee(employees.get(choice - 1));
-                employees.add(copy);
-                System.out.println("Копію додано.");
-                return;
-            }
-            System.out.println("  Немає такого працівника.");
         }
     }
 
