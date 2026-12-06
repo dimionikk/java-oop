@@ -9,6 +9,9 @@ import java.util.regex.Pattern;
  * тому об'єкт не може містити некоректних даних.
  */
 public class Employee {
+    /** Роздільник полів у рядку файлу. */
+    public static final String SEPARATOR = ";";
+
     private static final int MIN_AGE = 16;
     private static final int MAX_AGE = 100;
     private static final Pattern EMAIL_PATTERN = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
@@ -130,6 +133,22 @@ public class Employee {
      */
     public void setEmail(String email) {
         this.email = requireEmail(email);
+    }
+
+    /**
+     * Повертає рядок для збереження у файл: назву класу і значення всіх полів
+     * через {@link #SEPARATOR} у порядку параметрів конструктора.
+     * Похідні класи дописують до цього рядка свої поля.
+     *
+     * @return рядок для запису у файл
+     */
+    public String toFileLine() {
+        return getClass().getSimpleName() +
+                SEPARATOR + name +
+                SEPARATOR + position.name() +
+                SEPARATOR + age +
+                SEPARATOR + salary +
+                SEPARATOR + email;
     }
 
     /**

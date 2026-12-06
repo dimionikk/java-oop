@@ -46,6 +46,17 @@ public class ContractEmployee extends Employee {
     }
 
     /**
+     * Повертає рядок для збереження у файл: дані {@link Employee}
+     * і термін контракту.
+     *
+     * @return рядок для запису у файл
+     */
+    @Override
+    public String toFileLine() {
+        return super.toFileLine() + SEPARATOR + contractMonths;
+    }
+
+    /**
      * Повертає текстове представлення працівника за контрактом з усіма полями.
      *
      * @return рядок з даними працівника

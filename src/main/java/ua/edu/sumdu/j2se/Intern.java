@@ -47,6 +47,17 @@ public class Intern extends ContractEmployee {
     }
 
     /**
+     * Повертає рядок для збереження у файл: дані {@link ContractEmployee}
+     * і навчальний заклад.
+     *
+     * @return рядок для запису у файл
+     */
+    @Override
+    public String toFileLine() {
+        return super.toFileLine() + SEPARATOR + university;
+    }
+
+    /**
      * Повертає текстове представлення стажиста з усіма полями.
      *
      * @return рядок з даними стажиста
