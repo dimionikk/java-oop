@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Тести класу {@link Employee}: перевірка вхідних даних,
- * агрегація з класом {@link Department} і конструктор копіювання.
+ * Тести класу {@link Employee}: перевірка вхідних даних
+ * і конструктор копіювання.
  */
 class EmployeeTest {
 
@@ -16,8 +16,7 @@ class EmployeeTest {
      * @return коректний працівник
      */
     private Employee validEmployee() {
-        return new Employee("Дмитро", Position.DEVELOPER, 19, 30000.0, "test952@gmail.com",
-                new Department("Розробка"));
+        return new Employee("Дмитро", Position.DEVELOPER, 19, 30000.0, "test952@gmail.com");
     }
 
     /**
@@ -59,8 +58,7 @@ class EmployeeTest {
     @Test
     void shouldThrowExceptionWhenInvalidConstructorData() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Employee("", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
-                        new Department("Розробка")));
+                () -> new Employee("", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"));
     }
 
     /**
@@ -69,8 +67,7 @@ class EmployeeTest {
     @Test
     void shouldThrowExceptionWhenPositionIsNull() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Employee("Іван", null, 25, 30000.0, "ivan@mail.com",
-                        new Department("Розробка")));
+                () -> new Employee("Іван", null, 25, 30000.0, "ivan@mail.com"));
     }
 
     /**
@@ -79,36 +76,9 @@ class EmployeeTest {
     @Test
     void shouldThrowExceptionWhenInvalidEmail() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan.mail.com",
-                        new Department("Розробка")));
+                () -> new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan.mail.com"));
 
         assertTrue(e.getMessage().contains("Email"));
-    }
-
-    /**
-     * Відділ null у конструкторі спричиняє виняток.
-     */
-    @Test
-    void shouldThrowExceptionWhenDepartmentIsNull() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com", null));
-    }
-
-    /**
-     * Два працівники посилаються на той самий відділ,
-     * тому зміна відділу видна через обох.
-     */
-    @Test
-    void shouldShareDepartmentBetweenEmployees() {
-        Department department = new Department("Розробка");
-        Employee first = new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com", department);
-        Employee second = new Employee("Олена", Position.TESTER, 30, 28000.0, "olena@mail.com", department);
-
-        department.setName("Тестування");
-
-        assertSame(first.getDepartment(), second.getDepartment());
-        assertEquals("Тестування", first.getDepartment().getName());
-        assertEquals("Тестування", second.getDepartment().getName());
     }
 
     /**
@@ -134,17 +104,6 @@ class EmployeeTest {
         copy.setName("Олег");
 
         assertEquals("Дмитро", original.getName());
-    }
-
-    /**
-     * Копія посилається на той самий відділ, що й оригінал.
-     */
-    @Test
-    void shouldShareDepartmentWithCopy() {
-        Employee original = validEmployee();
-        Employee copy = new Employee(original);
-
-        assertSame(original.getDepartment(), copy.getDepartment());
     }
 
     /**
