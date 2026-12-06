@@ -69,6 +69,8 @@ public class Main {
         System.out.println("1 - Звичайний працівник");
         System.out.println("2 - Працівник за контрактом");
         System.out.println("3 - Штатний працівник");
+        System.out.println("4 - Стажист");
+        System.out.println("5 - Тімлід");
         System.out.println("0 - Назад");
         int choice = readInt(scanner, "Ваш вибір: ");
 
@@ -76,6 +78,8 @@ public class Main {
             case 1 -> createEmployee(scanner, employees);
             case 2 -> createContractEmployee(scanner, employees);
             case 3 -> createFullTimeEmployee(scanner, employees);
+            case 4 -> createIntern(scanner, employees);
+            case 5 -> createTeamLead(scanner, employees);
             case 0 -> System.out.println("Повернення до головного меню.");
             default -> System.out.println("Немає такого типу працівника.");
         }
@@ -147,6 +151,56 @@ public class Main {
         try {
             employees.add(new FullTimeEmployee(name, position, age, salary, email, bonus));
             System.out.println("Штатного працівника додано.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Зчитує дані стажиста з клавіатури і додає його до списку.
+     * Якщо дані не проходять перевірку в {@link Intern},
+     * виводить повідомлення про помилку і нічого не додає.
+     *
+     * @param scanner   джерело введення
+     * @param employees список, до якого додається стажист
+     */
+    private static void createIntern(Scanner scanner, List<Employee> employees) {
+        String name = readText(scanner, "  Ім'я: ");
+        Position position = readPosition(scanner);
+        int age = readInt(scanner, "  Вік: ");
+        double salary = readDouble(scanner, "  Зарплата: ");
+        String email = readText(scanner, "  Email: ");
+        int contractMonths = readInt(scanner, "  Термін контракту (місяців): ");
+        String university = readText(scanner, "  Навчальний заклад: ");
+
+        try {
+            employees.add(new Intern(name, position, age, salary, email, contractMonths, university));
+            System.out.println("Стажиста додано.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Зчитує дані тімліда з клавіатури і додає його до списку.
+     * Якщо дані не проходять перевірку в {@link TeamLead},
+     * виводить повідомлення про помилку і нічого не додає.
+     *
+     * @param scanner   джерело введення
+     * @param employees список, до якого додається тімлід
+     */
+    private static void createTeamLead(Scanner scanner, List<Employee> employees) {
+        String name = readText(scanner, "  Ім'я: ");
+        Position position = readPosition(scanner);
+        int age = readInt(scanner, "  Вік: ");
+        double salary = readDouble(scanner, "  Зарплата: ");
+        String email = readText(scanner, "  Email: ");
+        double bonus = readDouble(scanner, "  Річна премія: ");
+        int teamSize = readInt(scanner, "  Кількість людей у команді: ");
+
+        try {
+            employees.add(new TeamLead(name, position, age, salary, email, bonus, teamSize));
+            System.out.println("Тімліда додано.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
