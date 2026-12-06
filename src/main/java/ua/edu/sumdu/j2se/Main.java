@@ -5,8 +5,9 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер програми: меню для створення звичайних працівників,
- * працівників за контрактом і штатних працівників та виведення їх списку.
+ * Консольний драйвер програми: головне меню для створення працівників
+ * і виведення їх списку. Під час створення користувач обирає тип
+ * працівника або повертається до головного меню без створення.
  * Усі працівники зберігаються в одному списку типу {@link Employee}.
  */
 public class Main {
@@ -26,17 +27,13 @@ public class Main {
         while (true) {
             System.out.println();
             System.out.println("1 - Створити працівника");
-            System.out.println("2 - Створити працівника за контрактом");
-            System.out.println("3 - Створити штатного працівника");
-            System.out.println("4 - Вивести всіх працівників");
+            System.out.println("2 - Вивести всіх працівників");
             System.out.println("0 - Вихід");
             int choice = readInt(scanner, "Ваш вибір: ");
 
             switch (choice) {
-                case 1 -> createEmployee(scanner, employees);
-                case 2 -> createContractEmployee(scanner, employees);
-                case 3 -> createFullTimeEmployee(scanner, employees);
-                case 4 -> printEmployees(employees);
+                case 1 -> showCreateMenu(scanner, employees);
+                case 2 -> printEmployees(employees);
                 case 0 -> {
                     System.out.println("Роботу завершено.");
                     return;
@@ -57,6 +54,31 @@ public class Main {
         System.out.println("Варіант: 4 (облік працівників)");
         System.out.println("Виконав: студент гр. ІН-41/2 Образцов Д.Є.");
         System.out.println("==================================================");
+    }
+
+    /**
+     * Показує меню вибору типу працівника і створює працівника обраного типу.
+     * Пункт 0 повертає до головного меню без створення об'єкта.
+     *
+     * @param scanner   джерело введення
+     * @param employees список, до якого додається працівник
+     */
+    private static void showCreateMenu(Scanner scanner, List<Employee> employees) {
+        System.out.println();
+        System.out.println("Тип працівника:");
+        System.out.println("1 - Звичайний працівник");
+        System.out.println("2 - Працівник за контрактом");
+        System.out.println("3 - Штатний працівник");
+        System.out.println("0 - Назад");
+        int choice = readInt(scanner, "Ваш вибір: ");
+
+        switch (choice) {
+            case 1 -> createEmployee(scanner, employees);
+            case 2 -> createContractEmployee(scanner, employees);
+            case 3 -> createFullTimeEmployee(scanner, employees);
+            case 0 -> System.out.println("Повернення до головного меню.");
+            default -> System.out.println("Немає такого типу працівника.");
+        }
     }
 
     /**
