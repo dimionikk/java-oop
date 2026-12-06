@@ -5,8 +5,9 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер програми: меню для створення працівників
- * і виведення їх списку.
+ * Консольний драйвер програми: меню для створення звичайних працівників,
+ * працівників за контрактом і штатних працівників та виведення їх списку.
+ * Усі працівники зберігаються в одному списку типу {@link Employee}.
  */
 public class Main {
 
@@ -25,13 +26,17 @@ public class Main {
         while (true) {
             System.out.println();
             System.out.println("1 - Створити працівника");
-            System.out.println("2 - Вивести всіх працівників");
+            System.out.println("2 - Створити працівника за контрактом");
+            System.out.println("3 - Створити штатного працівника");
+            System.out.println("4 - Вивести всіх працівників");
             System.out.println("0 - Вихід");
             int choice = readInt(scanner, "Ваш вибір: ");
 
             switch (choice) {
                 case 1 -> createEmployee(scanner, employees);
-                case 2 -> printEmployees(employees);
+                case 2 -> createContractEmployee(scanner, employees);
+                case 3 -> createFullTimeEmployee(scanner, employees);
+                case 4 -> printEmployees(employees);
                 case 0 -> {
                     System.out.println("Роботу завершено.");
                     return;
@@ -72,6 +77,54 @@ public class Main {
         try {
             employees.add(new Employee(name, position, age, salary, email));
             System.out.println("Працівника додано.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Зчитує дані працівника за контрактом з клавіатури і додає його до списку.
+     * Якщо дані не проходять перевірку в {@link ContractEmployee},
+     * виводить повідомлення про помилку і нічого не додає.
+     *
+     * @param scanner   джерело введення
+     * @param employees список, до якого додається працівник
+     */
+    private static void createContractEmployee(Scanner scanner, List<Employee> employees) {
+        String name = readText(scanner, "  Ім'я: ");
+        Position position = readPosition(scanner);
+        int age = readInt(scanner, "  Вік: ");
+        double salary = readDouble(scanner, "  Зарплата: ");
+        String email = readText(scanner, "  Email: ");
+        int contractMonths = readInt(scanner, "  Термін контракту (місяців): ");
+
+        try {
+            employees.add(new ContractEmployee(name, position, age, salary, email, contractMonths));
+            System.out.println("Працівника за контрактом додано.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Зчитує дані штатного працівника з клавіатури і додає його до списку.
+     * Якщо дані не проходять перевірку в {@link FullTimeEmployee},
+     * виводить повідомлення про помилку і нічого не додає.
+     *
+     * @param scanner   джерело введення
+     * @param employees список, до якого додається працівник
+     */
+    private static void createFullTimeEmployee(Scanner scanner, List<Employee> employees) {
+        String name = readText(scanner, "  Ім'я: ");
+        Position position = readPosition(scanner);
+        int age = readInt(scanner, "  Вік: ");
+        double salary = readDouble(scanner, "  Зарплата: ");
+        String email = readText(scanner, "  Email: ");
+        double bonus = readDouble(scanner, "  Річна премія: ");
+
+        try {
+            employees.add(new FullTimeEmployee(name, position, age, salary, email, bonus));
+            System.out.println("Штатного працівника додано.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
