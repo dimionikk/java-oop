@@ -2,21 +2,17 @@ package ua.edu.sumdu.j2se;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
- * Збереження працівників у текстовий файл і читання їх з файлу.
- * Кожен працівник займає один рядок у форматі {@link Employee#toFileLine()}:
- * назва класу, потім значення полів через {@link Employee#SEPARATOR}
- * у порядку параметрів конструктора.
- * Файл компанії починається з рядка {@code Company;Назва},
- * а перед кожним працівником у ньому записана його кількість.
+ * Збереження компанії у текстовий файл і читання її з файлу.
+ * Перший рядок файлу містить дані компанії у форматі {@code Company;Назва}.
+ * Кожен наступний рядок — кількість, а потім працівник у форматі
+ * {@link Employee#toFileLine()}: назва класу і значення полів
+ * через {@link Employee#SEPARATOR} у порядку параметрів конструктора.
  */
 public class EmployeeFileStorage {
     private static final String COMPANY_TYPE = "Company";
@@ -85,65 +81,6 @@ public class EmployeeFileStorage {
         }
         System.out.println("Збережено компанію \"" + company.getName() + "\" у файл " + fileName
                 + ", працівників: " + company.getEmployees().size() + ".");
-    }
-
-    /**
-     * Зчитує працівників з файлу і повертає їх у новому списку.
-     * Порожні рядки пропускаються. Рядок з некоректними даними
-     * пропускається з повідомленням, решта рядків зчитується далі.
-     * Якщо файлу немає, повертає порожній список.
-     *
-     * @param fileName шлях до файлу
-     * @return список зчитаних працівників
-     */
-    public static List<Employee> load(String fileName) {
-        List<Employee> employees = new ArrayList<>();
-        File file = new File(fileName);
-        if (!file.exists()) {
-            System.out.println("Файл " + fileName + " не знайдено, список порожній.");
-            return employees;
-        }
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8))) {
-            String line;
-            int lineNumber = 0;
-            while ((line = reader.readLine()) != null) {
-                lineNumber++;
-                if (line.isBlank()) {
-                    continue;
-                }
-                try {
-                    employees.add(parseLine(line));
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Рядок " + lineNumber + " пропущено: " + e.getMessage());
-                }
-            }
-        } catch (IOException e) {
-            System.out.println("Помилка читання файлу " + fileName + ": " + e.getMessage());
-        }
-        System.out.println("Зчитано працівників з файлу " + fileName + ": " + employees.size() + ".");
-        return employees;
-    }
-
-    /**
-     * Записує всіх працівників у файл, по одному на рядок.
-     * Попередній вміст файлу замінюється. Якщо записати файл не вдалося,
-     * виводить повідомлення про помилку.
-     *
-     * @param employees список працівників для збереження
-     * @param fileName  шлях до файлу
-     */
-    public static void save(List<Employee> employees, String fileName) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName, StandardCharsets.UTF_8))) {
-            for (Employee employee : employees) {
-                writer.write(employee.toFileLine());
-                writer.newLine();
-            }
-        } catch (IOException e) {
-            System.out.println("Помилка запису у файл " + fileName + ": " + e.getMessage());
-            return;
-        }
-        System.out.println("Збережено працівників у файл " + fileName + ": " + employees.size() + ".");
     }
 
     /**
