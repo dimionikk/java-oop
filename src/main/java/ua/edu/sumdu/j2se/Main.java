@@ -65,8 +65,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==================================================");
-        System.out.println("Практична робота №10");
-        System.out.println("Тема: Пошук у колекціях");
+        System.out.println("Практична робота №11");
+        System.out.println("Тема: Колекції, агрегація, класи-обгортки");
         System.out.println("Варіант: 4 (облік працівників)");
         System.out.println("Виконав: студент гр. ІН-41/2 Образцов Д.Є.");
         System.out.println("==================================================");
