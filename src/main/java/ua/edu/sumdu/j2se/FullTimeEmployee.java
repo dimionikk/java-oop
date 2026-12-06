@@ -46,6 +46,17 @@ public class FullTimeEmployee extends Employee {
     }
 
     /**
+     * Повертає рядок для збереження у файл: дані {@link Employee}
+     * і річну премію.
+     *
+     * @return рядок для запису у файл
+     */
+    @Override
+    public String toFileLine() {
+        return super.toFileLine() + SEPARATOR + bonus;
+    }
+
+    /**
      * Повертає текстове представлення штатного працівника з усіма полями.
      *
      * @return рядок з даними працівника

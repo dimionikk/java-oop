@@ -47,6 +47,17 @@ public class TeamLead extends FullTimeEmployee {
     }
 
     /**
+     * Повертає рядок для збереження у файл: дані {@link FullTimeEmployee}
+     * і кількість людей у команді.
+     *
+     * @return рядок для запису у файл
+     */
+    @Override
+    public String toFileLine() {
+        return super.toFileLine() + SEPARATOR + teamSize;
+    }
+
+    /**
      * Повертає текстове представлення тімліда з усіма полями.
      *
      * @return рядок з даними тімліда
