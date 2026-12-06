@@ -94,6 +94,60 @@ public class Company {
     }
 
     /**
+     * Шукає працівників, ім'я яких містить заданий текст, без урахування регістру.
+     * Колекція компанії не змінюється.
+     *
+     * @param text частина імені для пошуку
+     * @return новий список знайдених працівників, порожній, якщо збігів немає
+     */
+    public List<Employee> findByName(String text) {
+        List<Employee> found = new ArrayList<>();
+        String query = text.toLowerCase();
+        for (Employee employee : employees) {
+            if (employee.getName().toLowerCase().contains(query)) {
+                found.add(employee);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Шукає працівників із заданою посадою.
+     * Колекція компанії не змінюється.
+     *
+     * @param position посада для пошуку
+     * @return новий список знайдених працівників, порожній, якщо збігів немає
+     */
+    public List<Employee> findByPosition(Position position) {
+        List<Employee> found = new ArrayList<>();
+        for (Employee employee : employees) {
+            if (employee.getPosition() == position) {
+                found.add(employee);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Шукає працівників, зарплата яких лежить у заданому діапазоні включно з межами.
+     * Колекція компанії не змінюється.
+     *
+     * @param minSalary нижня межа зарплати
+     * @param maxSalary верхня межа зарплати
+     * @return новий список знайдених працівників, порожній, якщо збігів немає
+     */
+    public List<Employee> findBySalaryRange(double minSalary, double maxSalary) {
+        List<Employee> found = new ArrayList<>();
+        for (Employee employee : employees) {
+            double salary = employee.getSalary();
+            if (salary >= minSalary && salary <= maxSalary) {
+                found.add(employee);
+            }
+        }
+        return found;
+    }
+
+    /**
      * Повертає текстове представлення компанії з усіма полями.
      *
      * @return рядок з даними компанії
