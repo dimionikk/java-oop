@@ -49,8 +49,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==================================================");
-        System.out.println("Практична робота №7");
-        System.out.println("Тема: Наслідування, поліморфізм, колекції (ArrayList)");
+        System.out.println("Практична робота №8");
+        System.out.println("Тема: Розширення ієрархії класів, поліморфізм, меню створення об'єктів");
         System.out.println("Варіант: 4 (облік працівників)");
         System.out.println("Виконав: студент гр. ІН-41/2 Образцов Д.Є.");
         System.out.println("==================================================");
