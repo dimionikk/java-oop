@@ -6,8 +6,7 @@ import java.util.Scanner;
 
 /**
  * Консольний драйвер програми: меню для створення відділів і працівників,
- * копіювання працівників, виведення списку працівників
- * і кількості створених об'єктів.
+ * копіювання працівників і виведення списку працівників.
  */
 public class Main {
 
@@ -30,7 +29,6 @@ public class Main {
             System.out.println("2 - Створити працівника");
             System.out.println("3 - Копіювати працівника");
             System.out.println("4 - Вивести всіх працівників");
-            System.out.println("5 - Кількість створених працівників");
             System.out.println("0 - Вихід");
             int choice = readInt(scanner, "Ваш вибір: ");
 
@@ -39,7 +37,6 @@ public class Main {
                 case 2 -> createEmployee(scanner, departments, employees);
                 case 3 -> copyEmployee(scanner, employees);
                 case 4 -> printEmployees(employees);
-                case 5 -> System.out.println("Створено працівників: " + Employee.getCount());
                 case 0 -> {
                     System.out.println("Роботу завершено.");
                     return;

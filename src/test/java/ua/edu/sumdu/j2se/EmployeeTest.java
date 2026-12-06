@@ -6,8 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Тести класу {@link Employee}: перевірка вхідних даних,
- * агрегація з класом {@link Department}, конструктор копіювання
- * і статичний лічильник об'єктів.
+ * агрегація з класом {@link Department} і конструктор копіювання.
  */
 class EmployeeTest {
 
@@ -154,44 +153,5 @@ class EmployeeTest {
     @Test
     void shouldThrowExceptionWhenCopyingNull() {
         assertThrows(IllegalArgumentException.class, () -> new Employee(null));
-    }
-
-    /**
-     * Успішне створення працівника збільшує лічильник на 1.
-     */
-    @Test
-    void shouldIncreaseCountWhenEmployeeCreated() {
-        int before = Employee.getCount();
-
-        validEmployee();
-
-        assertEquals(before + 1, Employee.getCount());
-    }
-
-    /**
-     * Невдале створення працівника не змінює лічильник.
-     */
-    @Test
-    void shouldNotIncreaseCountWhenCreationFails() {
-        int before = Employee.getCount();
-
-        assertThrows(IllegalArgumentException.class,
-                () -> new Employee("Іван", Position.DEVELOPER, 10, 30000.0, "ivan@mail.com",
-                        new Department("Розробка")));
-
-        assertEquals(before, Employee.getCount());
-    }
-
-    /**
-     * Копіювання створює новий об'єкт, тому лічильник збільшується на 1.
-     */
-    @Test
-    void shouldIncreaseCountWhenEmployeeCopied() {
-        Employee original = validEmployee();
-        int before = Employee.getCount();
-
-        new Employee(original);
-
-        assertEquals(before + 1, Employee.getCount());
     }
 }
