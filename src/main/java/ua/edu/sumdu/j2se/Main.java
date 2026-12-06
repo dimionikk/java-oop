@@ -5,9 +5,10 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер програми: головне меню для створення працівників
- * і виведення їх списку. Під час створення користувач обирає тип
- * працівника або повертається до головного меню без створення.
+ * Консольний драйвер програми: головне меню для пошуку, створення працівників
+ * і виведення їх списку. Під час пошуку користувач обирає критерій пошуку,
+ * під час створення — тип працівника; з обох підменю можна повернутися
+ * до головного меню.
  * Усі працівники зберігаються в одному списку типу {@link Employee}.
  * Під час запуску список зчитується з файлу, під час виходу записується назад.
  */
@@ -29,14 +30,16 @@ public class Main {
 
         while (true) {
             System.out.println();
-            System.out.println("1 - Створити працівника");
-            System.out.println("2 - Вивести всіх працівників");
+            System.out.println("1 - Пошук працівника");
+            System.out.println("2 - Створити працівника");
+            System.out.println("3 - Вивести всіх працівників");
             System.out.println("0 - Вихід");
             int choice = readInt(scanner, "Ваш вибір: ");
 
             switch (choice) {
-                case 1 -> showCreateMenu(scanner, employees);
-                case 2 -> printEmployees(employees);
+                case 1 -> showSearchMenu(scanner, employees);
+                case 2 -> showCreateMenu(scanner, employees);
+                case 3 -> printEmployees(employees);
                 case 0 -> {
                     EmployeeFileStorage.save(employees, FILE_NAME);
                     System.out.println("Роботу завершено.");
@@ -223,6 +226,86 @@ public class Main {
         for (int i = 0; i < employees.size(); i++) {
             System.out.println((i + 1) + ". " + employees.get(i));
         }
+    }
+
+    /**
+     * Показує меню вибору критерію пошуку і виконує пошук за обраним критерієм.
+     * Пункт 0 повертає до головного меню без пошуку.
+     *
+     * @param scanner   джерело введення
+     * @param employees список працівників, у якому виконується пошук
+     */
+    private static void showSearchMenu(Scanner scanner, List<Employee> employees) {
+        System.out.println();
+        System.out.println("Критерій пошуку:");
+        System.out.println("1 - За ім'ям");
+        System.out.println("2 - За посадою");
+        System.out.println("3 - За зарплатою");
+        System.out.println("0 - Назад");
+        int choice = readInt(scanner, "Ваш вибір: ");
+
+        switch (choice) {
+            case 1 -> searchByName(scanner, employees);
+            case 2 -> searchByPosition(scanner, employees);
+            case 3 -> searchBySalaryRange(scanner, employees);
+            case 0 -> System.out.println("Повернення до головного меню.");
+            default -> System.out.println("Немає такого критерію пошуку.");
+        }
+    }
+
+    /**
+     * Зчитує частину імені з клавіатури і виводить знайдених працівників.
+     *
+     * @param scanner   джерело введення
+     * @param employees список працівників, у якому виконується пошук
+     */
+    private static void searchByName(Scanner scanner, List<Employee> employees) {
+        String text = readText(scanner, "  Частина імені: ");
+        printSearchResult(findByName(employees, text));
+    }
+
+    /**
+     * Зчитує посаду з клавіатури і виводить знайдених працівників.
+     *
+     * @param scanner   джерело введення
+     * @param employees список працівників, у якому виконується пошук
+     */
+    private static void searchByPosition(Scanner scanner, List<Employee> employees) {
+        Position position = readPosition(scanner);
+        printSearchResult(findByPosition(employees, position));
+    }
+
+    /**
+     * Зчитує межі зарплати з клавіатури і виводить знайдених працівників.
+     * Якщо нижня межа більша за верхню, виводить повідомлення про помилку
+     * і не виконує пошук.
+     *
+     * @param scanner   джерело введення
+     * @param employees список працівників, у якому виконується пошук
+     */
+    private static void searchBySalaryRange(Scanner scanner, List<Employee> employees) {
+        double minSalary = readDouble(scanner, "  Зарплата від: ");
+        double maxSalary = readDouble(scanner, "  Зарплата до: ");
+        if (minSalary > maxSalary) {
+            System.out.println("Помилка: нижня межа зарплати не може бути більшою за верхню.");
+            return;
+        }
+        printSearchResult(findBySalaryRange(employees, minSalary, maxSalary));
+    }
+
+    /**
+     * Виводить результат пошуку: кількість і список знайдених працівників
+     * або повідомлення, що жоден працівник не відповідає умовам пошуку.
+     *
+     * @param found список знайдених працівників
+     */
+    private static void printSearchResult(List<Employee> found) {
+        if (found.isEmpty()) {
+            System.out.println("Жоден працівник не відповідає умовам пошуку.");
+            return;
+        }
+        System.out.println("Знайдено працівників: " + found.size());
+        printEmployees(found);
     }
 
     /**
