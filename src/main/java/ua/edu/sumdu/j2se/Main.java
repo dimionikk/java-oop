@@ -1,6 +1,5 @@
 package ua.edu.sumdu.j2se;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -9,12 +8,15 @@ import java.util.Scanner;
  * і виведення їх списку. Під час створення користувач обирає тип
  * працівника або повертається до головного меню без створення.
  * Усі працівники зберігаються в одному списку типу {@link Employee}.
+ * Під час запуску список зчитується з файлу, під час виходу записується назад.
  */
 public class Main {
+    private static final String FILE_NAME = "input.txt";
 
     /**
-     * Точка входу. Виводить інформаційну шапку
+     * Точка входу. Виводить інформаційну шапку, зчитує працівників з файлу
      * і показує меню, доки користувач не обере вихід.
+     * Перед завершенням записує всіх працівників у файл.
      *
      * @param args аргументи командного рядка (не використовуються)
      */
@@ -22,7 +24,7 @@ public class Main {
         printHeader();
 
         Scanner scanner = new Scanner(System.in);
-        List<Employee> employees = new ArrayList<>();
+        List<Employee> employees = EmployeeFileStorage.load(FILE_NAME);
 
         while (true) {
             System.out.println();
@@ -35,6 +37,7 @@ public class Main {
                 case 1 -> showCreateMenu(scanner, employees);
                 case 2 -> printEmployees(employees);
                 case 0 -> {
+                    EmployeeFileStorage.save(employees, FILE_NAME);
                     System.out.println("Роботу завершено.");
                     return;
                 }
@@ -222,7 +225,8 @@ public class Main {
     }
 
     /**
-     * Зчитує непорожній рядок, повторюючи запит, доки рядок порожній.
+     * Зчитує непорожній рядок, повторюючи запит, доки рядок порожній
+     * або містить роздільник полів файлу {@link Employee#SEPARATOR}.
      *
      * @param scanner джерело введення
      * @param prompt  текст запиту
@@ -232,10 +236,13 @@ public class Main {
         while (true) {
             System.out.print(prompt);
             String line = scanner.nextLine().trim();
-            if (!line.isEmpty()) {
+            if (line.isEmpty()) {
+                System.out.println("  Поле не може бути порожнім.");
+            } else if (line.contains(Employee.SEPARATOR)) {
+                System.out.println("  Поле не може містити символ \"" + Employee.SEPARATOR + "\".");
+            } else {
                 return line;
             }
-            System.out.println("  Поле не може бути порожнім.");
         }
     }
 

@@ -1,0 +1,5 @@
+Employee;Іван Петренко;DEVELOPER;25;30000.0;ivan@mail.com
+ContractEmployee;Олена Коваль;TESTER;30;25000.0;olena@mail.com;12
+FullTimeEmployee;Петро Сидоренко;MANAGER;40;40000.0;petro@mail.com;10000.0
+Intern;Анна Мельник;DEVELOPER;20;15000.0;anna@mail.com;6;СумДУ
+TeamLead;Максим Бондар;DEVELOPER;35;60000.0;maksym@mail.com;20000.0;5
