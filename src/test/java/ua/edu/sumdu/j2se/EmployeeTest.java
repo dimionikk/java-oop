@@ -115,13 +115,14 @@ class EmployeeTest {
     }
 
     /**
-     * toString() повертає всі поля працівника.
+     * toString() повертає UUID і всі поля працівника.
      */
     @Test
     void shouldReturnAllFieldsInToString() {
         Employee employee = validEmployee();
 
-        assertEquals("Employee{name='Дмитро', position=Розробник, age=19, salary=30000.0, "
+        assertEquals("Employee{uuid=" + employee.getUuid()
+                + ", name='Дмитро', position=Розробник, age=19, salary=30000.0, "
                 + "email='test952@gmail.com'}", employee.toString());
     }
 

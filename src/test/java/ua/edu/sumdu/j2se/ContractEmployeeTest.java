@@ -64,7 +64,8 @@ class ContractEmployeeTest {
     void shouldUseOwnToStringThroughBaseReference() {
         Employee employee = validContractEmployee();
 
-        assertEquals("ContractEmployee{name='Олена', position=Тестувальник, age=30, "
+        assertEquals("ContractEmployee{uuid=" + employee.getUuid()
+                        + ", name='Олена', position=Тестувальник, age=30, "
                         + "salary=28000.0, email='olena@mail.com', contractMonths=12}",
                 employee.toString());
     }

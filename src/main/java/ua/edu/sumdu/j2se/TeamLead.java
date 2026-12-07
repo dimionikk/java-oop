@@ -58,14 +58,15 @@ public class TeamLead extends FullTimeEmployee {
     }
 
     /**
-     * Повертає текстове представлення тімліда з усіма полями.
+     * Повертає текстове представлення тімліда з UUID і всіма полями.
      *
      * @return рядок з даними тімліда
      */
     @Override
     public String toString() {
         return "TeamLead{" +
-                "name='" + getName() + '\'' +
+                "uuid=" + getUuid() +
+                ", name='" + getName() + '\'' +
                 ", position=" + getPosition().getTitle() +
                 ", age=" + getAge() +
                 ", salary=" + getSalary() +

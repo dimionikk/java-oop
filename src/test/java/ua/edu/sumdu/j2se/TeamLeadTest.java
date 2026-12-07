@@ -65,7 +65,8 @@ class TeamLeadTest {
     void shouldUseOwnToStringThroughBaseReference() {
         Employee employee = validTeamLead();
 
-        assertEquals("TeamLead{name='Олег', position=Розробник, age=35, salary=60000.0, "
+        assertEquals("TeamLead{uuid=" + employee.getUuid()
+                + ", name='Олег', position=Розробник, age=35, salary=60000.0, "
                 + "email='oleg@mail.com', bonus=15000.0, teamSize=5}", employee.toString());
     }
 

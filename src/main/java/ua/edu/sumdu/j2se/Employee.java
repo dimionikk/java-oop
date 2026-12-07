@@ -202,14 +202,15 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
     }
 
     /**
-     * Повертає текстове представлення працівника з усіма полями.
+     * Повертає текстове представлення працівника з UUID і всіма полями.
      *
      * @return рядок з даними працівника
      */
     @Override
     public String toString() {
         return "Employee{" +
-                "name='" + name + '\'' +
+                "uuid=" + uuid +
+                ", name='" + name + '\'' +
                 ", position=" + position.getTitle() +
                 ", age=" + age +
                 ", salary=" + salary +
