@@ -69,8 +69,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==================================================");
-        System.out.println("Практична робота №13");
-        System.out.println("Тема: Абстрактні класи, інтерфейси, інтерфейс Comparable");
+        System.out.println("Практична робота №14");
+        System.out.println("Тема: Внутрішні класи, інтерфейс Comparator");
         System.out.println("Варіант: 4 (облік працівників)");
         System.out.println("Виконав: студент гр. ІН-41/2 Образцов Д.Є.");
         System.out.println("==================================================");
