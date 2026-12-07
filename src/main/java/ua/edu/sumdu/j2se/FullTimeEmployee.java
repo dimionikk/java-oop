@@ -57,14 +57,15 @@ public class FullTimeEmployee extends Employee {
     }
 
     /**
-     * Повертає текстове представлення штатного працівника з усіма полями.
+     * Повертає текстове представлення штатного працівника з UUID і всіма полями.
      *
      * @return рядок з даними працівника
      */
     @Override
     public String toString() {
         return "FullTimeEmployee{" +
-                "name='" + getName() + '\'' +
+                "uuid=" + getUuid() +
+                ", name='" + getName() + '\'' +
                 ", position=" + getPosition().getTitle() +
                 ", age=" + getAge() +
                 ", salary=" + getSalary() +

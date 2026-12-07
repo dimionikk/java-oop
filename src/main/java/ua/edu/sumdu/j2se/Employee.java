@@ -4,15 +4,17 @@ import java.text.Collator;
 import java.util.Comparator;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
  * Абстрактний працівник з ім'ям, посадою, віком, зарплатою і email.
+ * Кожен працівник має унікальний UUID, який створюється автоматично і не змінюється.
  * Об'єкти створюються лише через класи-нащадки.
  * Усі значення перевіряються в конструкторі та сетерах,
  * тому об'єкт не може містити некоректних даних.
  */
-public abstract class Employee implements Comparable<Employee> {
+public abstract class Employee implements Comparable<Employee>, Identifiable {
     /** Роздільник полів у рядку файлу. */
     public static final String SEPARATOR = ";";
 
@@ -38,6 +40,7 @@ public abstract class Employee implements Comparable<Employee> {
     private static final Pattern EMAIL_PATTERN = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
     private static final Collator NAME_COLLATOR = Collator.getInstance(Locale.of("uk", "UA"));
 
+    private final UUID uuid;
     private String name;
     private Position position;
     private int age;
@@ -46,6 +49,7 @@ public abstract class Employee implements Comparable<Employee> {
 
     /**
      * Створює працівника з перевіркою всіх параметрів.
+     * UUID генерується автоматично.
      *
      * @param name     ім'я, не порожнє
      * @param position посада, не null
@@ -55,11 +59,22 @@ public abstract class Employee implements Comparable<Employee> {
      * @throws IllegalArgumentException якщо хоча б один параметр некоректний
      */
     public Employee(String name, Position position, int age, double salary, String email) {
+        this.uuid = UUID.randomUUID();
         this.name = requireText(name, "Ім'я");
         this.position = requirePosition(position);
         this.age = requireAge(age);
         this.salary = requireSalary(salary);
         this.email = requireEmail(email);
+    }
+
+    /**
+     * Повертає унікальний ідентифікатор працівника.
+     *
+     * @return UUID працівника
+     */
+    @Override
+    public UUID getUuid() {
+        return uuid;
     }
 
     /**
@@ -187,14 +202,15 @@ public abstract class Employee implements Comparable<Employee> {
     }
 
     /**
-     * Повертає текстове представлення працівника з усіма полями.
+     * Повертає текстове представлення працівника з UUID і всіма полями.
      *
      * @return рядок з даними працівника
      */
     @Override
     public String toString() {
         return "Employee{" +
-                "name='" + name + '\'' +
+                "uuid=" + uuid +
+                ", name='" + name + '\'' +
                 ", position=" + position.getTitle() +
                 ", age=" + age +
                 ", salary=" + salary +
@@ -203,7 +219,9 @@ public abstract class Employee implements Comparable<Employee> {
     }
 
     /**
-     * Порівнює працівників за всіма полями.
+     * Порівнює працівників за всіма полями, крім UUID.
+     * UUID не враховується, бо в кожного нового об'єкта він інший,
+     * а однакові працівники мають вважатися рівними.
      *
      * @param o об'єкт для порівняння
      * @return true, якщо об'єкт є працівником з такими самими даними
@@ -220,7 +238,7 @@ public abstract class Employee implements Comparable<Employee> {
     }
 
     /**
-     * Обчислює хеш-код за всіма полями, узгоджено з {@link #equals(Object)}.
+     * Обчислює хеш-код за всіма полями, крім UUID, узгоджено з {@link #equals(Object)}.
      *
      * @return хеш-код
      */

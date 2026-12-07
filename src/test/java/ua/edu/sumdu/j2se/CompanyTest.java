@@ -5,12 +5,13 @@ import org.junit.jupiter.api.function.Executable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Тести класу {@link Company}: створення, додавання працівників з урахуванням кількості,
- * захист колекції від змін ззовні і методи пошуку.
+ * захист колекції від змін ззовні і методи пошуку, зокрема за UUID.
  */
 class CompanyTest {
 
@@ -243,6 +244,27 @@ class CompanyTest {
         assertTrue(company.findByName("Ярослав").isEmpty());
         assertTrue(company.findByPosition(Position.DESIGNER).isEmpty());
         assertTrue(company.findBySalaryRange(70000.0, 90000.0).isEmpty());
+    }
+
+    /**
+     * Пошук за UUID повертає саме той об'єкт працівника, якому належить UUID.
+     */
+    @Test
+    void shouldFindByUuid() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees);
+
+        assertSame(employees.get(3), company.findByUuid(employees.get(3).getUuid()));
+    }
+
+    /**
+     * Якщо працівника з таким UUID немає, пошук повертає null.
+     */
+    @Test
+    void shouldReturnNullWhenUuidNotFound() {
+        Company company = companyWith(employees());
+
+        assertNull(company.findByUuid(UUID.randomUUID()));
     }
 
     /**

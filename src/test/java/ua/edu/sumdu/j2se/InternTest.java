@@ -65,7 +65,8 @@ class InternTest {
     void shouldUseOwnToStringThroughBaseReference() {
         Employee employee = validIntern();
 
-        assertEquals("Intern{name='Анна', position=Розробник, age=20, salary=15000.0, "
+        assertEquals("Intern{uuid=" + employee.getUuid()
+                        + ", name='Анна', position=Розробник, age=20, salary=15000.0, "
                         + "email='anna@mail.com', contractMonths=6, university='СумДУ'}",
                 employee.toString());
     }

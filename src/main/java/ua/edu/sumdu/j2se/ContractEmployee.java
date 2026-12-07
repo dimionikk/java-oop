@@ -57,14 +57,15 @@ public class ContractEmployee extends Employee {
     }
 
     /**
-     * Повертає текстове представлення працівника за контрактом з усіма полями.
+     * Повертає текстове представлення працівника за контрактом з UUID і всіма полями.
      *
      * @return рядок з даними працівника
      */
     @Override
     public String toString() {
         return "ContractEmployee{" +
-                "name='" + getName() + '\'' +
+                "uuid=" + getUuid() +
+                ", name='" + getName() + '\'' +
                 ", position=" + getPosition().getTitle() +
                 ", age=" + getAge() +
                 ", salary=" + getSalary() +

@@ -58,14 +58,15 @@ public class Intern extends ContractEmployee {
     }
 
     /**
-     * Повертає текстове представлення стажиста з усіма полями.
+     * Повертає текстове представлення стажиста з UUID і всіма полями.
      *
      * @return рядок з даними стажиста
      */
     @Override
     public String toString() {
         return "Intern{" +
-                "name='" + getName() + '\'' +
+                "uuid=" + getUuid() +
+                ", name='" + getName() + '\'' +
                 ", position=" + getPosition().getTitle() +
                 ", age=" + getAge() +
                 ", salary=" + getSalary() +

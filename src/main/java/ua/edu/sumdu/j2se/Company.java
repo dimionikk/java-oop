@@ -3,6 +3,7 @@ package ua.edu.sumdu.j2se;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Компанія з назвою і колекцією працівників.
@@ -126,6 +127,22 @@ public class Company {
             }
         }
         return found;
+    }
+
+    /**
+     * Шукає працівника за унікальним ідентифікатором UUID.
+     * Колекція компанії не змінюється.
+     *
+     * @param uuid UUID працівника
+     * @return знайдений працівник або null, якщо працівника з таким UUID немає
+     */
+    public Employee findByUuid(UUID uuid) {
+        for (Employee employee : employees) {
+            if (employee.getUuid().equals(uuid)) {
+                return employee;
+            }
+        }
+        return null;
     }
 
     /**
