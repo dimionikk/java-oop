@@ -1,5 +1,5 @@
 Company;IT Solutions
-1;Employee;Іван Петренко;DEVELOPER;25;30000.0;ivan@mail.com
+1;FullTimeEmployee;Іван Петренко;DEVELOPER;25;30000.0;ivan@mail.com;5000.0
 1;ContractEmployee;Олена Коваль;TESTER;30;25000.0;olena@mail.com;12
 1;FullTimeEmployee;Петро Сидоренко;MANAGER;40;40000.0;petro@mail.com;10000.0
 1;Intern;Анна Мельник;DEVELOPER;20;15000.0;anna@mail.com;6;СумДУ

@@ -1,12 +1,13 @@
 package ua.edu.sumdu.j2se;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
 /**
  * Консольний драйвер програми: головне меню для пошуку, створення працівників
- * і виведення їх списку. Під час пошуку користувач обирає критерій пошуку,
+ * і виведення їх списку, зокрема відсортованого за ім'ям. Під час пошуку користувач обирає критерій пошуку,
  * під час створення — тип працівника і кількість; з обох підменю можна повернутися
  * до головного меню.
  * Усі працівники зберігаються в об'єкті {@link Company}, який зчитується з файлу
@@ -42,6 +43,7 @@ public class Main {
             System.out.println("1 - Пошук працівника");
             System.out.println("2 - Створити працівника");
             System.out.println("3 - Вивести всіх працівників");
+            System.out.println("4 - Вивести відсортованих працівників");
             System.out.println("0 - Вихід");
             int choice = readInt(scanner, "Ваш вибір: ");
 
@@ -49,6 +51,7 @@ public class Main {
                 case 1 -> showSearchMenu(scanner, company);
                 case 2 -> showCreateMenu(scanner, company);
                 case 3 -> printCompany(company);
+                case 4 -> printSortedCompany(company);
                 case 0 -> {
                     EmployeeFileStorage.saveCompany(company, FILE_NAME);
                     System.out.println("Роботу завершено.");
@@ -65,8 +68,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==================================================");
-        System.out.println("Практична робота №11");
-        System.out.println("Тема: Колекції, агрегація, класи-обгортки");
+        System.out.println("Практична робота №13");
+        System.out.println("Тема: Абстрактні класи, інтерфейси, інтерфейс Comparable");
         System.out.println("Варіант: 4 (облік працівників)");
         System.out.println("Виконав: студент гр. ІН-41/2 Образцов Д.Є.");
         System.out.println("==================================================");
@@ -82,47 +85,20 @@ public class Main {
     private static void showCreateMenu(Scanner scanner, Company company) {
         System.out.println();
         System.out.println("Тип працівника:");
-        System.out.println("1 - Звичайний працівник");
-        System.out.println("2 - Працівник за контрактом");
-        System.out.println("3 - Штатний працівник");
-        System.out.println("4 - Стажист");
-        System.out.println("5 - Тімлід");
+        System.out.println("1 - Працівник за контрактом");
+        System.out.println("2 - Штатний працівник");
+        System.out.println("3 - Стажист");
+        System.out.println("4 - Тімлід");
         System.out.println("0 - Назад");
         int choice = readInt(scanner, "Ваш вибір: ");
 
         switch (choice) {
-            case 1 -> createEmployee(scanner, company);
-            case 2 -> createContractEmployee(scanner, company);
-            case 3 -> createFullTimeEmployee(scanner, company);
-            case 4 -> createIntern(scanner, company);
-            case 5 -> createTeamLead(scanner, company);
+            case 1 -> createContractEmployee(scanner, company);
+            case 2 -> createFullTimeEmployee(scanner, company);
+            case 3 -> createIntern(scanner, company);
+            case 4 -> createTeamLead(scanner, company);
             case 0 -> System.out.println("Повернення до головного меню.");
             default -> System.out.println("Немає такого типу працівника.");
-        }
-    }
-
-    /**
-     * Зчитує дані працівника і кількість з клавіатури та додає працівника до компанії.
-     * Якщо дані не проходять перевірку в {@link Employee} або кількість некоректна,
-     * виводить повідомлення про помилку і нічого не додає.
-     *
-     * @param scanner джерело введення
-     * @param company компанія, до якої додається працівник
-     */
-    private static void createEmployee(Scanner scanner, Company company) {
-        String name = readText(scanner, "  Ім'я: ");
-        Position position = readPosition(scanner);
-        int age = readInt(scanner, "  Вік: ");
-        double salary = readDouble(scanner, "  Зарплата: ");
-        String email = readText(scanner, "  Email: ");
-        int quantity = readInt(scanner, "  Кількість: ");
-
-        try {
-            Employee employee = new Employee(name, position, age, salary, email);
-            company.addNewEmployee(employee, quantity);
-            System.out.println("Працівника додано. Кількість: " + company.getQuantity(employee) + ".");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
         }
     }
 
@@ -242,6 +218,19 @@ public class Main {
     private static void printCompany(Company company) {
         System.out.println("Компанія: " + company.getName());
         printEmployees(company, company.getEmployees());
+    }
+
+    /**
+     * Виводить назву компанії і всіх її працівників з кількістю, відсортованих за ім'ям.
+     * Сортується копія списку, тому порядок працівників у компанії не змінюється.
+     *
+     * @param company компанія для виведення
+     */
+    private static void printSortedCompany(Company company) {
+        List<Employee> employees = company.getEmployees();
+        Collections.sort(employees);
+        System.out.println("Компанія: " + company.getName() + " (відсортовано за ім'ям)");
+        printEmployees(company, employees);
     }
 
     /**

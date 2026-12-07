@@ -25,13 +25,14 @@ class EmployeeFileStorageTest {
     Path tempDir;
 
     /**
-     * Створює список з працівниками всіх п'яти типів.
+     * Створює список з працівниками всіх типів.
      *
      * @return список працівників
      */
     private List<Employee> allTypes() {
         List<Employee> employees = new ArrayList<>();
-        employees.add(new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"));
+        employees.add(new FullTimeEmployee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
+                5000.0));
         employees.add(new ContractEmployee("Олена", Position.TESTER, 30, 25000.0, "olena@mail.com", 12));
         employees.add(new FullTimeEmployee("Петро", Position.MANAGER, 40, 40000.0, "petro@mail.com",
                 10000.0));
@@ -42,7 +43,7 @@ class EmployeeFileStorageTest {
     }
 
     /**
-     * Створює компанію з працівниками всіх п'яти типів і різною кількістю.
+     * Створює компанію з працівниками всіх типів і різною кількістю.
      *
      * @return компанія з працівниками
      */
@@ -62,7 +63,8 @@ class EmployeeFileStorageTest {
     void shouldWriteCompanyLineAndQuantities() throws IOException {
         Path file = tempDir.resolve("input.txt");
         Company company = new Company("IT Solutions");
-        company.addNewEmployee(new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"), 2);
+        company.addNewEmployee(new FullTimeEmployee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
+                5000.0), 2);
         company.addNewEmployee(new TeamLead("Максим", Position.DEVELOPER, 35, 60000.0, "maksym@mail.com",
                 20000.0, 5), 1);
 
@@ -70,7 +72,7 @@ class EmployeeFileStorageTest {
 
         List<String> expected = new ArrayList<>();
         expected.add("Company;IT Solutions");
-        expected.add("2;Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
+        expected.add("2;FullTimeEmployee;Іван;DEVELOPER;25;30000.0;ivan@mail.com;5000.0");
         expected.add("1;TeamLead;Максим;DEVELOPER;35;60000.0;maksym@mail.com;20000.0;5");
         assertEquals(expected, Files.readAllLines(file));
     }
@@ -101,7 +103,8 @@ class EmployeeFileStorageTest {
         EmployeeFileStorage.saveCompany(companyWithAllTypes(), file);
 
         Company company = new Company("Нова компанія");
-        company.addNewEmployee(new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"), 4);
+        company.addNewEmployee(new FullTimeEmployee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
+                5000.0), 4);
         EmployeeFileStorage.saveCompany(company, file);
 
         assertEquals(company, EmployeeFileStorage.loadCompany(file));
@@ -115,13 +118,14 @@ class EmployeeFileStorageTest {
         Path file = tempDir.resolve("input.txt");
         List<String> lines = new ArrayList<>();
         lines.add("Company;IT Solutions");
-        lines.add("2;Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
-        lines.add("3;Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
+        lines.add("2;FullTimeEmployee;Іван;DEVELOPER;25;30000.0;ivan@mail.com;5000.0");
+        lines.add("3;FullTimeEmployee;Іван;DEVELOPER;25;30000.0;ivan@mail.com;5000.0");
         Files.write(file, lines);
 
         Company company = EmployeeFileStorage.loadCompany(file.toString());
 
-        Employee ivan = new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com");
+        Employee ivan = new FullTimeEmployee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
+                5000.0);
         assertEquals(1, company.getEmployees().size());
         assertEquals(5, company.getQuantity(ivan));
     }
@@ -136,16 +140,17 @@ class EmployeeFileStorageTest {
         List<String> lines = new ArrayList<>();
         lines.add("");
         lines.add("Company;IT Solutions");
-        lines.add("1;Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
-        lines.add("abc;Employee;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
-        lines.add("0;Employee;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
-        lines.add("-1;Employee;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
-        lines.add("Employee;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
+        lines.add("1;FullTimeEmployee;Іван;DEVELOPER;25;30000.0;ivan@mail.com;5000.0");
+        lines.add("abc;FullTimeEmployee;Олег;DEVELOPER;25;30000.0;oleg@mail.com;5000.0");
+        lines.add("0;FullTimeEmployee;Олег;DEVELOPER;25;30000.0;oleg@mail.com;5000.0");
+        lines.add("-1;FullTimeEmployee;Олег;DEVELOPER;25;30000.0;oleg@mail.com;5000.0");
+        lines.add("FullTimeEmployee;Олег;DEVELOPER;25;30000.0;oleg@mail.com;5000.0");
         lines.add("2");
-        lines.add("1;Employee;Олег;BOSS;25;30000.0;oleg@mail.com");
+        lines.add("1;FullTimeEmployee;Олег;BOSS;25;30000.0;oleg@mail.com;5000.0");
         lines.add("1;Manager;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
+        lines.add("1;Employee;Олег;DEVELOPER;25;30000.0;oleg@mail.com");
         lines.add("1;Intern;Олег;DEVELOPER;20;15000.0;oleg@mail.com;6");
-        lines.add("1;Employee;Олег;DEVELOPER;10;30000.0;oleg@mail.com");
+        lines.add("1;FullTimeEmployee;Олег;DEVELOPER;10;30000.0;oleg@mail.com;5000.0");
         lines.add("");
         lines.add("2;Intern;Анна;DEVELOPER;20;15000.0;anna@mail.com;6;СумДУ");
         Files.write(file, lines);
@@ -153,7 +158,8 @@ class EmployeeFileStorageTest {
         Company company = EmployeeFileStorage.loadCompany(file.toString());
 
         Company expected = new Company("IT Solutions");
-        expected.addNewEmployee(new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"), 1);
+        expected.addNewEmployee(new FullTimeEmployee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
+                5000.0), 1);
         expected.addNewEmployee(new Intern("Анна", Position.DEVELOPER, 20, 15000.0, "anna@mail.com", 6,
                 "СумДУ"), 2);
         assertEquals(expected, company);
@@ -179,7 +185,7 @@ class EmployeeFileStorageTest {
         Files.write(empty, new ArrayList<String>());
         Path noCompany = tempDir.resolve("no-company.txt");
         List<String> employeeOnly = new ArrayList<>();
-        employeeOnly.add("1;Employee;Іван;DEVELOPER;25;30000.0;ivan@mail.com");
+        employeeOnly.add("1;FullTimeEmployee;Іван;DEVELOPER;25;30000.0;ivan@mail.com;5000.0");
         Files.write(noCompany, employeeOnly);
         Path blankName = tempDir.resolve("blank-name.txt");
         List<String> blankNameLines = new ArrayList<>();

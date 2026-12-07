@@ -14,13 +14,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class CompanyTest {
 
     /**
-     * Створює список з працівниками всіх п'яти типів.
+     * Створює список з працівниками всіх типів.
      *
      * @return список працівників
      */
     private List<Employee> employees() {
         List<Employee> employees = new ArrayList<>();
-        employees.add(new Employee("Іван Петренко", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com"));
+        employees.add(new FullTimeEmployee("Іван Петренко", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
+                5000.0));
         employees.add(new ContractEmployee("Олена Коваль", Position.TESTER, 30, 25000.0, "olena@mail.com",
                 12));
         employees.add(new FullTimeEmployee("Петро Сидоренко", Position.MANAGER, 40, 40000.0,
@@ -90,8 +91,10 @@ class CompanyTest {
     @Test
     void shouldIncreaseQuantityWhenEmployeeAlreadyExists() {
         Company company = new Company("IT Solutions");
-        Employee employee = new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com");
-        Employee sameData = new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com");
+        Employee employee = new ContractEmployee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
+                12);
+        Employee sameData = new ContractEmployee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
+                12);
 
         company.addNewEmployee(employee, 2);
         company.addNewEmployee(sameData, 3);
@@ -106,15 +109,16 @@ class CompanyTest {
     @Test
     void shouldKeepDifferentTypesAsSeparateRecords() {
         Company company = new Company("IT Solutions");
-        Employee employee = new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com");
+        Employee contract = new ContractEmployee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
+                12);
         Employee fullTime = new FullTimeEmployee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com",
                 5000.0);
 
-        company.addNewEmployee(employee, 1);
+        company.addNewEmployee(contract, 1);
         company.addNewEmployee(fullTime, 2);
 
         assertEquals(2, company.getEmployees().size());
-        assertEquals(1, company.getQuantity(employee));
+        assertEquals(1, company.getQuantity(contract));
         assertEquals(2, company.getQuantity(fullTime));
     }
 
@@ -153,7 +157,8 @@ class CompanyTest {
         Company company = companyWith(employees);
 
         company.getEmployees().clear();
-        company.getEmployees().add(new Employee("Інший", Position.ANALYST, 30, 1000.0, "other@mail.com"));
+        company.getEmployees().add(new ContractEmployee("Інший", Position.ANALYST, 30, 1000.0,
+                "other@mail.com", 12));
 
         assertEquals(employees, company.getEmployees());
     }

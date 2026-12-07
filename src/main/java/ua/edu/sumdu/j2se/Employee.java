@@ -1,20 +1,24 @@
 package ua.edu.sumdu.j2se;
 
+import java.text.Collator;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * Працівник з ім'ям, посадою, віком, зарплатою і email.
+ * Абстрактний працівник з ім'ям, посадою, віком, зарплатою і email.
+ * Об'єкти створюються лише через класи-нащадки.
  * Усі значення перевіряються в конструкторі та сетерах,
  * тому об'єкт не може містити некоректних даних.
  */
-public class Employee {
+public abstract class Employee implements Comparable<Employee> {
     /** Роздільник полів у рядку файлу. */
     public static final String SEPARATOR = ";";
 
     private static final int MIN_AGE = 16;
     private static final int MAX_AGE = 100;
     private static final Pattern EMAIL_PATTERN = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
+    private static final Collator NAME_COLLATOR = Collator.getInstance(Locale.of("uk", "UA"));
 
     private String name;
     private Position position;
@@ -149,6 +153,19 @@ public class Employee {
                 SEPARATOR + age +
                 SEPARATOR + salary +
                 SEPARATOR + email;
+    }
+
+    /**
+     * Порівнює працівників за ім'ям у порядку українського алфавіту.
+     * Використовується для сортування через {@link java.util.Collections#sort(java.util.List)}.
+     *
+     * @param other працівник для порівняння
+     * @return від'ємне число, якщо ім'я цього працівника йде раніше за абеткою,
+     *         нуль, якщо імена однакові, і додатне число, якщо пізніше
+     */
+    @Override
+    public int compareTo(Employee other) {
+        return NAME_COLLATOR.compare(name, other.name);
     }
 
     /**
