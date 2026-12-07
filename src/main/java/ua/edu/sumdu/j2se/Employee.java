@@ -20,32 +20,18 @@ public abstract class Employee implements Comparable<Employee> {
      * Порівнює працівників за ім'ям у порядку українського алфавіту.
      * Використовує природний порядок з {@link #compareTo(Employee)}.
      */
-    public static final Comparator<Employee> BY_NAME = new Comparator<Employee>() {
-        @Override
-        public int compare(Employee o1, Employee o2) {
-            return o1.compareTo(o2);
-        }
-    };
+    public static final Comparator<Employee> BY_NAME = (o1, o2) -> o1.compareTo(o2);
 
     /**
      * Порівнює працівників за віком, від молодшого до старшого.
      */
-    public static final Comparator<Employee> BY_AGE = new Comparator<Employee>() {
-        @Override
-        public int compare(Employee o1, Employee o2) {
-            return Integer.compare(o1.getAge(), o2.getAge());
-        }
-    };
+    public static final Comparator<Employee> BY_AGE = (o1, o2) -> Integer.compare(o1.getAge(), o2.getAge());
 
     /**
      * Порівнює працівників за зарплатою, від меншої до більшої.
      */
-    public static final Comparator<Employee> BY_SALARY = new Comparator<Employee>() {
-        @Override
-        public int compare(Employee o1, Employee o2) {
-            return Double.compare(o1.getSalary(), o2.getSalary());
-        }
-    };
+    public static final Comparator<Employee> BY_SALARY =
+            (o1, o2) -> Double.compare(o1.getSalary(), o2.getSalary());
 
     private static final int MIN_AGE = 16;
     private static final int MAX_AGE = 100;
