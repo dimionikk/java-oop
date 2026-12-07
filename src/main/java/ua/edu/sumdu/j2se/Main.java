@@ -2,13 +2,14 @@ package ua.edu.sumdu.j2se;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 
 /**
  * Консольний драйвер програми: головне меню для пошуку, створення працівників
- * і виведення їх списку, зокрема відсортованого за ім'ям. Під час пошуку користувач обирає критерій пошуку,
- * під час створення — тип працівника і кількість; з обох підменю можна повернутися
+ * і виведення їх списку, зокрема відсортованого. Під час пошуку і сортування користувач обирає критерій,
+ * під час створення — тип працівника і кількість; з усіх підменю можна повернутися
  * до головного меню.
  * Усі працівники зберігаються в об'єкті {@link Company}, який зчитується з файлу
  * під час запуску і записується назад під час виходу.
@@ -51,7 +52,7 @@ public class Main {
                 case 1 -> showSearchMenu(scanner, company);
                 case 2 -> showCreateMenu(scanner, company);
                 case 3 -> printCompany(company);
-                case 4 -> printSortedCompany(company);
+                case 4 -> showSortMenu(scanner, company);
                 case 0 -> {
                     EmployeeFileStorage.saveCompany(company, FILE_NAME);
                     System.out.println("Роботу завершено.");
@@ -221,15 +222,42 @@ public class Main {
     }
 
     /**
-     * Виводить назву компанії і всіх її працівників з кількістю, відсортованих за ім'ям.
+     * Показує меню вибору критерію сортування і виводить працівників, відсортованих за обраним критерієм.
+     * Пункт 0 повертає до головного меню без сортування.
+     *
+     * @param scanner джерело введення
+     * @param company компанія, працівників якої треба вивести
+     */
+    private static void showSortMenu(Scanner scanner, Company company) {
+        System.out.println();
+        System.out.println("Критерій сортування:");
+        System.out.println("1 - За ім'ям");
+        System.out.println("2 - За віком");
+        System.out.println("3 - За зарплатою");
+        System.out.println("0 - Назад");
+        int choice = readInt(scanner, "Ваш вибір: ");
+
+        switch (choice) {
+            case 1 -> printSortedCompany(company, Employee.BY_NAME, "за ім'ям");
+            case 2 -> printSortedCompany(company, Employee.BY_AGE, "за віком");
+            case 3 -> printSortedCompany(company, Employee.BY_SALARY, "за зарплатою");
+            case 0 -> System.out.println("Повернення до головного меню.");
+            default -> System.out.println("Немає такого критерію сортування.");
+        }
+    }
+
+    /**
+     * Виводить назву компанії і всіх її працівників з кількістю, відсортованих заданим компаратором.
      * Сортується копія списку, тому порядок працівників у компанії не змінюється.
      *
-     * @param company компанія для виведення
+     * @param company    компанія для виведення
+     * @param comparator компаратор, за яким сортуються працівники
+     * @param criterion  опис критерію сортування для заголовка
      */
-    private static void printSortedCompany(Company company) {
+    private static void printSortedCompany(Company company, Comparator<Employee> comparator, String criterion) {
         List<Employee> employees = company.getEmployees();
-        Collections.sort(employees);
-        System.out.println("Компанія: " + company.getName() + " (відсортовано за ім'ям)");
+        Collections.sort(employees, comparator);
+        System.out.println("Компанія: " + company.getName() + " (відсортовано " + criterion + ")");
         printEmployees(company, employees);
     }
 
