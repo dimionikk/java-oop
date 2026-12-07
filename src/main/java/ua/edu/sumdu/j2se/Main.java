@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
+import java.util.UUID;
 
 /**
  * Консольний драйвер програми: головне меню для пошуку, створення працівників
@@ -292,6 +293,7 @@ public class Main {
         System.out.println("1 - За ім'ям");
         System.out.println("2 - За посадою");
         System.out.println("3 - За зарплатою");
+        System.out.println("4 - За UUID");
         System.out.println("0 - Назад");
         int choice = readInt(scanner, "Ваш вибір: ");
 
@@ -299,6 +301,7 @@ public class Main {
             case 1 -> searchByName(scanner, company);
             case 2 -> searchByPosition(scanner, company);
             case 3 -> searchBySalaryRange(scanner, company);
+            case 4 -> searchByUuid(scanner, company);
             case 0 -> System.out.println("Повернення до головного меню.");
             default -> System.out.println("Немає такого критерію пошуку.");
         }
@@ -342,6 +345,33 @@ public class Main {
             return;
         }
         printSearchResult(company, company.findBySalaryRange(minSalary, maxSalary));
+    }
+
+    /**
+     * Зчитує UUID з клавіатури і виводить знайденого працівника
+     * або повідомлення, що працівника не знайдено.
+     * Якщо рядок не є коректним UUID, виводить повідомлення про помилку
+     * і не виконує пошук.
+     *
+     * @param scanner джерело введення
+     * @param company компанія, у якій виконується пошук
+     */
+    private static void searchByUuid(Scanner scanner, Company company) {
+        String text = readText(scanner, "  UUID: ");
+        UUID uuid;
+        try {
+            uuid = UUID.fromString(text);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: некоректний формат UUID.");
+            return;
+        }
+        Employee employee = company.findByUuid(uuid);
+        if (employee == null) {
+            System.out.println("Працівника з таким UUID не знайдено.");
+            return;
+        }
+        System.out.println("Знайдено працівника:");
+        System.out.println(employee + ", кількість: " + company.getQuantity(employee));
     }
 
     /**
