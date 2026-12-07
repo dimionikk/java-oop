@@ -82,47 +82,20 @@ public class Main {
     private static void showCreateMenu(Scanner scanner, Company company) {
         System.out.println();
         System.out.println("Тип працівника:");
-        System.out.println("1 - Звичайний працівник");
-        System.out.println("2 - Працівник за контрактом");
-        System.out.println("3 - Штатний працівник");
-        System.out.println("4 - Стажист");
-        System.out.println("5 - Тімлід");
+        System.out.println("1 - Працівник за контрактом");
+        System.out.println("2 - Штатний працівник");
+        System.out.println("3 - Стажист");
+        System.out.println("4 - Тімлід");
         System.out.println("0 - Назад");
         int choice = readInt(scanner, "Ваш вибір: ");
 
         switch (choice) {
-            case 1 -> createEmployee(scanner, company);
-            case 2 -> createContractEmployee(scanner, company);
-            case 3 -> createFullTimeEmployee(scanner, company);
-            case 4 -> createIntern(scanner, company);
-            case 5 -> createTeamLead(scanner, company);
+            case 1 -> createContractEmployee(scanner, company);
+            case 2 -> createFullTimeEmployee(scanner, company);
+            case 3 -> createIntern(scanner, company);
+            case 4 -> createTeamLead(scanner, company);
             case 0 -> System.out.println("Повернення до головного меню.");
             default -> System.out.println("Немає такого типу працівника.");
-        }
-    }
-
-    /**
-     * Зчитує дані працівника і кількість з клавіатури та додає працівника до компанії.
-     * Якщо дані не проходять перевірку в {@link Employee} або кількість некоректна,
-     * виводить повідомлення про помилку і нічого не додає.
-     *
-     * @param scanner джерело введення
-     * @param company компанія, до якої додається працівник
-     */
-    private static void createEmployee(Scanner scanner, Company company) {
-        String name = readText(scanner, "  Ім'я: ");
-        Position position = readPosition(scanner);
-        int age = readInt(scanner, "  Вік: ");
-        double salary = readDouble(scanner, "  Зарплата: ");
-        String email = readText(scanner, "  Email: ");
-        int quantity = readInt(scanner, "  Кількість: ");
-
-        try {
-            Employee employee = new Employee(name, position, age, salary, email);
-            company.addNewEmployee(employee, quantity);
-            System.out.println("Працівника додано. Кількість: " + company.getQuantity(employee) + ".");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
         }
     }
 

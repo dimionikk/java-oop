@@ -129,11 +129,6 @@ public class EmployeeFileStorage {
         String type = parts[0].trim();
 
         switch (type) {
-            case "Employee" -> {
-                requireFieldCount(parts, 6);
-                return new Employee(parts[1], parsePosition(parts[2]), parseInt(parts[3], "Вік"),
-                        parseDouble(parts[4], "Зарплата"), parts[5]);
-            }
             case "ContractEmployee" -> {
                 requireFieldCount(parts, 7);
                 return new ContractEmployee(parts[1], parsePosition(parts[2]), parseInt(parts[3], "Вік"),
