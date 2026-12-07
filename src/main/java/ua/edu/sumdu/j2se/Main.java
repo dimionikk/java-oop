@@ -1,12 +1,13 @@
 package ua.edu.sumdu.j2se;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
 /**
  * Консольний драйвер програми: головне меню для пошуку, створення працівників
- * і виведення їх списку. Під час пошуку користувач обирає критерій пошуку,
+ * і виведення їх списку, зокрема відсортованого за ім'ям. Під час пошуку користувач обирає критерій пошуку,
  * під час створення — тип працівника і кількість; з обох підменю можна повернутися
  * до головного меню.
  * Усі працівники зберігаються в об'єкті {@link Company}, який зчитується з файлу
@@ -42,6 +43,7 @@ public class Main {
             System.out.println("1 - Пошук працівника");
             System.out.println("2 - Створити працівника");
             System.out.println("3 - Вивести всіх працівників");
+            System.out.println("4 - Вивести відсортованих працівників");
             System.out.println("0 - Вихід");
             int choice = readInt(scanner, "Ваш вибір: ");
 
@@ -49,6 +51,7 @@ public class Main {
                 case 1 -> showSearchMenu(scanner, company);
                 case 2 -> showCreateMenu(scanner, company);
                 case 3 -> printCompany(company);
+                case 4 -> printSortedCompany(company);
                 case 0 -> {
                     EmployeeFileStorage.saveCompany(company, FILE_NAME);
                     System.out.println("Роботу завершено.");
@@ -215,6 +218,19 @@ public class Main {
     private static void printCompany(Company company) {
         System.out.println("Компанія: " + company.getName());
         printEmployees(company, company.getEmployees());
+    }
+
+    /**
+     * Виводить назву компанії і всіх її працівників з кількістю, відсортованих за ім'ям.
+     * Сортується копія списку, тому порядок працівників у компанії не змінюється.
+     *
+     * @param company компанія для виведення
+     */
+    private static void printSortedCompany(Company company) {
+        List<Employee> employees = company.getEmployees();
+        Collections.sort(employees);
+        System.out.println("Компанія: " + company.getName() + " (відсортовано за ім'ям)");
+        printEmployees(company, employees);
     }
 
     /**
