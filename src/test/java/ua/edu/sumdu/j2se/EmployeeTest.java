@@ -1,6 +1,7 @@
 package ua.edu.sumdu.j2se;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -45,7 +46,12 @@ class EmployeeTest {
     void shouldThrowExceptionWhenInvalidAgeInSetter() {
         Employee employee = validEmployee();
 
-        assertThrows(IllegalArgumentException.class, () -> employee.setAge(-1));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                employee.setAge(-1);
+            }
+        });
     }
 
     /**
@@ -55,7 +61,12 @@ class EmployeeTest {
     void shouldKeepOldValueWhenSetterFails() {
         Employee employee = validEmployee();
 
-        assertThrows(IllegalArgumentException.class, () -> employee.setSalary(-100));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                employee.setSalary(-100);
+            }
+        });
         assertEquals(30000.0, employee.getSalary());
     }
 
@@ -64,9 +75,13 @@ class EmployeeTest {
      */
     @Test
     void shouldThrowExceptionWhenInvalidConstructorData() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Employee("", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com") {
-                });
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                new Employee("", Position.DEVELOPER, 25, 30000.0, "ivan@mail.com") {
+                };
+            }
+        });
     }
 
     /**
@@ -74,9 +89,13 @@ class EmployeeTest {
      */
     @Test
     void shouldThrowExceptionWhenPositionIsNull() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Employee("Іван", null, 25, 30000.0, "ivan@mail.com") {
-                });
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                new Employee("Іван", null, 25, 30000.0, "ivan@mail.com") {
+                };
+            }
+        });
     }
 
     /**
@@ -84,9 +103,13 @@ class EmployeeTest {
      */
     @Test
     void shouldThrowExceptionWhenInvalidEmail() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan.mail.com") {
-                });
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                new Employee("Іван", Position.DEVELOPER, 25, 30000.0, "ivan.mail.com") {
+                };
+            }
+        });
 
         assertTrue(e.getMessage().contains("Email"));
     }

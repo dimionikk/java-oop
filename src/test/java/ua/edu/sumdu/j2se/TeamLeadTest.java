@@ -1,6 +1,7 @@
 package ua.edu.sumdu.j2se;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,9 +37,12 @@ class TeamLeadTest {
      */
     @Test
     void shouldThrowExceptionWhenTeamSizeNotPositive() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new TeamLead("Олег", Position.DEVELOPER, 35, 60000.0, "oleg@mail.com", 15000.0,
-                        0));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                new TeamLead("Олег", Position.DEVELOPER, 35, 60000.0, "oleg@mail.com", 15000.0, 0);
+            }
+        });
     }
 
     /**
@@ -46,9 +50,12 @@ class TeamLeadTest {
      */
     @Test
     void shouldThrowExceptionWhenInvalidParentData() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new TeamLead("Олег", Position.DEVELOPER, 35, 60000.0, "oleg@mail.com", -1.0,
-                        5));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                new TeamLead("Олег", Position.DEVELOPER, 35, 60000.0, "oleg@mail.com", -1.0, 5);
+            }
+        });
     }
 
     /**

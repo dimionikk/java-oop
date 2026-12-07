@@ -1,6 +1,7 @@
 package ua.edu.sumdu.j2se;
 
 import java.text.Collator;
+import java.util.Comparator;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -14,6 +15,37 @@ import java.util.regex.Pattern;
 public abstract class Employee implements Comparable<Employee> {
     /** Роздільник полів у рядку файлу. */
     public static final String SEPARATOR = ";";
+
+    /**
+     * Порівнює працівників за ім'ям у порядку українського алфавіту.
+     * Використовує природний порядок з {@link #compareTo(Employee)}.
+     */
+    public static final Comparator<Employee> BY_NAME = new Comparator<Employee>() {
+        @Override
+        public int compare(Employee o1, Employee o2) {
+            return o1.compareTo(o2);
+        }
+    };
+
+    /**
+     * Порівнює працівників за віком, від молодшого до старшого.
+     */
+    public static final Comparator<Employee> BY_AGE = new Comparator<Employee>() {
+        @Override
+        public int compare(Employee o1, Employee o2) {
+            return Integer.compare(o1.getAge(), o2.getAge());
+        }
+    };
+
+    /**
+     * Порівнює працівників за зарплатою, від меншої до більшої.
+     */
+    public static final Comparator<Employee> BY_SALARY = new Comparator<Employee>() {
+        @Override
+        public int compare(Employee o1, Employee o2) {
+            return Double.compare(o1.getSalary(), o2.getSalary());
+        }
+    };
 
     private static final int MIN_AGE = 16;
     private static final int MAX_AGE = 100;
