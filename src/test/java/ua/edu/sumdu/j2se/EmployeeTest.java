@@ -6,11 +6,12 @@ import org.junit.jupiter.api.function.Executable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Тести класу {@link Employee}: перевірка вхідних даних, виведення,
+ * Тести класу {@link Employee}: перевірка вхідних даних, UUID, виведення,
  * порівняння за ім'ям і сортування списку працівників.
  */
 class EmployeeTest {
@@ -124,6 +125,35 @@ class EmployeeTest {
         assertEquals("Employee{uuid=" + employee.getUuid()
                 + ", name='Дмитро', position=Розробник, age=19, salary=30000.0, "
                 + "email='test952@gmail.com'}", employee.toString());
+    }
+
+    /**
+     * Кожен новий працівник автоматично отримує власний UUID.
+     * Працівники з однаковими даними мають різні UUID, але залишаються рівними,
+     * бо UUID не враховується в equals().
+     */
+    @Test
+    void shouldGenerateUniqueUuidForEachEmployee() {
+        Employee first = validEmployee();
+        Employee second = validEmployee();
+
+        assertNotNull(first.getUuid());
+        assertNotEquals(first.getUuid(), second.getUuid());
+        assertEquals(first, second);
+    }
+
+    /**
+     * UUID працівника не змінюється після зміни його даних.
+     */
+    @Test
+    void shouldKeepSameUuidAfterChangingData() {
+        Employee employee = validEmployee();
+        UUID uuid = employee.getUuid();
+
+        employee.setName("Олег");
+        employee.setSalary(45000.0);
+
+        assertEquals(uuid, employee.getUuid());
     }
 
     /**
