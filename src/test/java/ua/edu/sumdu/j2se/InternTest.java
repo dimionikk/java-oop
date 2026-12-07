@@ -1,6 +1,7 @@
 package ua.edu.sumdu.j2se;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,9 +37,12 @@ class InternTest {
      */
     @Test
     void shouldThrowExceptionWhenUniversityBlank() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Intern("Анна", Position.DEVELOPER, 20, 15000.0, "anna@mail.com", 6,
-                        "  "));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                new Intern("Анна", Position.DEVELOPER, 20, 15000.0, "anna@mail.com", 6, "  ");
+            }
+        });
     }
 
     /**
@@ -46,9 +50,12 @@ class InternTest {
      */
     @Test
     void shouldThrowExceptionWhenInvalidParentData() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Intern("Анна", Position.DEVELOPER, 20, 15000.0, "anna@mail.com", 0,
-                        "СумДУ"));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                new Intern("Анна", Position.DEVELOPER, 20, 15000.0, "anna@mail.com", 0, "СумДУ");
+            }
+        });
     }
 
     /**

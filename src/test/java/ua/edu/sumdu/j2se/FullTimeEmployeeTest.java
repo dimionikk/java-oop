@@ -1,6 +1,7 @@
 package ua.edu.sumdu.j2se;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,9 +37,12 @@ class FullTimeEmployeeTest {
      */
     @Test
     void shouldThrowExceptionWhenBonusNegative() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new FullTimeEmployee("Петро", Position.MANAGER, 40, 50000.0, "petro@mail.com",
-                        -1.0));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                new FullTimeEmployee("Петро", Position.MANAGER, 40, 50000.0, "petro@mail.com", -1.0);
+            }
+        });
     }
 
     /**
@@ -46,9 +50,12 @@ class FullTimeEmployeeTest {
      */
     @Test
     void shouldThrowExceptionWhenInvalidBaseData() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new FullTimeEmployee("Петро", Position.MANAGER, 40, 50000.0, "petro.mail.com",
-                        10000.0));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                new FullTimeEmployee("Петро", Position.MANAGER, 40, 50000.0, "petro.mail.com", 10000.0);
+            }
+        });
     }
 
     /**

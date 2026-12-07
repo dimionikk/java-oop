@@ -1,6 +1,7 @@
 package ua.edu.sumdu.j2se;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -172,7 +173,12 @@ class EmployeeFileStorageTest {
     void shouldThrowExceptionWhenCompanyFileMissing() {
         String file = tempDir.resolve("missing.txt").toString();
 
-        assertThrows(IOException.class, () -> EmployeeFileStorage.loadCompany(file));
+        assertThrows(IOException.class, new Executable() {
+            @Override
+            public void execute() throws IOException {
+                EmployeeFileStorage.loadCompany(file);
+            }
+        });
     }
 
     /**
@@ -192,10 +198,23 @@ class EmployeeFileStorageTest {
         blankNameLines.add("Company; ");
         Files.write(blankName, blankNameLines);
 
-        assertThrows(IllegalArgumentException.class, () -> EmployeeFileStorage.loadCompany(empty.toString()));
-        assertThrows(IllegalArgumentException.class,
-                () -> EmployeeFileStorage.loadCompany(noCompany.toString()));
-        assertThrows(IllegalArgumentException.class,
-                () -> EmployeeFileStorage.loadCompany(blankName.toString()));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() throws IOException {
+                EmployeeFileStorage.loadCompany(empty.toString());
+            }
+        });
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() throws IOException {
+                EmployeeFileStorage.loadCompany(noCompany.toString());
+            }
+        });
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() throws IOException {
+                EmployeeFileStorage.loadCompany(blankName.toString());
+            }
+        });
     }
 }

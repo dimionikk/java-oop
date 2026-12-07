@@ -1,6 +1,7 @@
 package ua.edu.sumdu.j2se;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,8 +66,18 @@ class CompanyTest {
     void shouldThrowExceptionWhenNameIsBlank() {
         Company company = new Company("IT Solutions");
 
-        assertThrows(IllegalArgumentException.class, () -> new Company(" "));
-        assertThrows(IllegalArgumentException.class, () -> company.setName(null));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                new Company(" ");
+            }
+        });
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                company.setName(null);
+            }
+        });
         assertEquals("IT Solutions", company.getName());
     }
 
@@ -130,9 +141,24 @@ class CompanyTest {
         Company company = new Company("IT Solutions");
         Employee employee = employees().get(0);
 
-        assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(null, 1));
-        assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(employee, 0));
-        assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(employee, -2));
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                company.addNewEmployee(null, 1);
+            }
+        });
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                company.addNewEmployee(employee, 0);
+            }
+        });
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                company.addNewEmployee(employee, -2);
+            }
+        });
         assertTrue(company.getEmployees().isEmpty());
     }
 
