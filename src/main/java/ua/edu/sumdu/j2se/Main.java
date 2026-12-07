@@ -70,8 +70,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==================================================");
-        System.out.println("Практична робота №15");
-        System.out.println("Тема: Лямбда-вирази");
+        System.out.println("Практична робота №16");
+        System.out.println("Тема: UUID та JavaFX GUI");
         System.out.println("Варіант: 4 (облік працівників)");
         System.out.println("Виконав: студент гр. ІН-41/2 Образцов Д.Є.");
         System.out.println("==================================================");
