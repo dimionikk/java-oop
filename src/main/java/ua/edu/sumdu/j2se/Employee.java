@@ -4,11 +4,12 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * Працівник з ім'ям, посадою, віком, зарплатою і email.
+ * Абстрактний працівник з ім'ям, посадою, віком, зарплатою і email.
+ * Об'єкти створюються лише через класи-нащадки.
  * Усі значення перевіряються в конструкторі та сетерах,
  * тому об'єкт не може містити некоректних даних.
  */
-public class Employee {
+public abstract class Employee {
     /** Роздільник полів у рядку файлу. */
     public static final String SEPARATOR = ";";
 
