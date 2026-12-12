@@ -74,8 +74,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==================================================");
-        System.out.println("Практична робота №17");
-        System.out.println("Тема: Модифікація та видалення елементів у колекціях");
+        System.out.println("Практична робота №18");
+        System.out.println("Тема: Власні винятки та автотести для перевірки винятків");
         System.out.println("Варіант: 4 (облік працівників)");
         System.out.println("Виконав: студент гр. ІН-41/2 Образцов Д.Є.");
         System.out.println("==================================================");
@@ -130,7 +130,7 @@ public class Main {
             company.addNewEmployee(employee, quantity);
             System.out.println("Працівника за контрактом додано. Кількість: "
                     + company.getQuantity(employee) + ".");
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidFieldValueException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
     }
@@ -157,7 +157,7 @@ public class Main {
             company.addNewEmployee(employee, quantity);
             System.out.println("Штатного працівника додано. Кількість: "
                     + company.getQuantity(employee) + ".");
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidFieldValueException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
     }
@@ -184,7 +184,7 @@ public class Main {
             Employee employee = new Intern(name, position, age, salary, email, contractMonths, university);
             company.addNewEmployee(employee, quantity);
             System.out.println("Стажиста додано. Кількість: " + company.getQuantity(employee) + ".");
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidFieldValueException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
     }
@@ -211,7 +211,7 @@ public class Main {
             Employee employee = new TeamLead(name, position, age, salary, email, bonus, teamSize);
             company.addNewEmployee(employee, quantity);
             System.out.println("Тімліда додано. Кількість: " + company.getQuantity(employee) + ".");
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidFieldValueException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
     }
@@ -329,13 +329,10 @@ public class Main {
             if (!changeAttribute(scanner, updated)) {
                 return;
             }
-            if (company.update(existing, updated)) {
-                System.out.println("Працівника змінено:");
-                System.out.println(updated + ", кількість: " + company.getQuantity(updated));
-            } else {
-                System.out.println("Працівника не знайдено.");
-            }
-        } catch (IllegalArgumentException e) {
+            company.update(existing, updated);
+            System.out.println("Працівника змінено:");
+            System.out.println(updated + ", кількість: " + company.getQuantity(updated));
+        } catch (InvalidFieldValueException | EmployeeNotFoundException | DuplicateEmployeeException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
     }
@@ -347,7 +344,7 @@ public class Main {
      * @param scanner  джерело введення
      * @param employee працівник, атрибут якого змінюється
      * @return true, якщо атрибут змінено, false, якщо обрано 0 або такого атрибута немає
-     * @throws IllegalArgumentException якщо нове значення не проходить перевірку в сетері
+     * @throws InvalidFieldValueException якщо нове значення не проходить перевірку в сетері
      */
     private static boolean changeAttribute(Scanner scanner, Employee employee) {
         System.out.println();
@@ -412,10 +409,11 @@ public class Main {
         if (existing == null) {
             return;
         }
-        if (company.delete(existing)) {
+        try {
+            company.delete(existing);
             System.out.println("Працівника видалено.");
-        } else {
-            System.out.println("Працівника не знайдено.");
+        } catch (EmployeeNotFoundException e) {
+            System.out.println("Помилка: " + e.getMessage());
         }
     }
 

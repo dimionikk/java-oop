@@ -19,7 +19,7 @@ public class Intern extends ContractEmployee {
      * @param email          email у форматі name@domain.com
      * @param contractMonths термін контракту в місяцях, додатне число
      * @param university     навчальний заклад, не порожній
-     * @throws IllegalArgumentException якщо хоча б один параметр некоректний
+     * @throws InvalidFieldValueException якщо хоча б один параметр некоректний
      */
     public Intern(String name, Position position, int age, double salary, String email,
                   int contractMonths, String university) {
@@ -40,7 +40,7 @@ public class Intern extends ContractEmployee {
      * Встановлює навчальний заклад стажиста.
      *
      * @param university новий навчальний заклад, не порожній
-     * @throws IllegalArgumentException якщо навчальний заклад null або порожній
+     * @throws InvalidFieldValueException якщо навчальний заклад null або порожній
      */
     public void setUniversity(String university) {
         this.university = requireUniversity(university);
@@ -105,11 +105,11 @@ public class Intern extends ContractEmployee {
      *
      * @param university навчальний заклад для перевірки
      * @return навчальний заклад без пробілів по краях
-     * @throws IllegalArgumentException якщо навчальний заклад null або порожній
+     * @throws InvalidFieldValueException якщо навчальний заклад null або порожній
      */
     private static String requireUniversity(String university) {
         if (university == null || university.isBlank()) {
-            throw new IllegalArgumentException("Поле \"Навчальний заклад\" не може бути порожнім.");
+            throw new InvalidFieldValueException("Поле \"Навчальний заклад\" не може бути порожнім.");
         }
         return university.trim();
     }

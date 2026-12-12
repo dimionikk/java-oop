@@ -18,7 +18,7 @@ public class ContractEmployee extends Employee {
      * @param salary         зарплата, невід'ємне скінченне число
      * @param email          email у форматі name@domain.com
      * @param contractMonths термін контракту в місяцях, додатне число
-     * @throws IllegalArgumentException якщо хоча б один параметр некоректний
+     * @throws InvalidFieldValueException якщо хоча б один параметр некоректний
      */
     public ContractEmployee(String name, Position position, int age, double salary, String email,
                             int contractMonths) {
@@ -39,7 +39,7 @@ public class ContractEmployee extends Employee {
      * Встановлює термін контракту.
      *
      * @param contractMonths новий термін контракту в місяцях, додатне число
-     * @throws IllegalArgumentException якщо термін не додатний
+     * @throws InvalidFieldValueException якщо термін не додатний
      */
     public void setContractMonths(int contractMonths) {
         this.contractMonths = requireContractMonths(contractMonths);
@@ -103,11 +103,11 @@ public class ContractEmployee extends Employee {
      *
      * @param contractMonths термін для перевірки
      * @return той самий термін
-     * @throws IllegalArgumentException якщо термін не додатний
+     * @throws InvalidFieldValueException якщо термін не додатний
      */
     private static int requireContractMonths(int contractMonths) {
         if (contractMonths <= 0) {
-            throw new IllegalArgumentException("Термін контракту має бути додатним числом.");
+            throw new InvalidFieldValueException("Термін контракту має бути додатним числом.");
         }
         return contractMonths;
     }

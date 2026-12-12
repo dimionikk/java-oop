@@ -22,7 +22,7 @@ public class Company {
      * Створює компанію без працівників.
      *
      * @param name назва компанії, не порожня
-     * @throws IllegalArgumentException якщо назва null або порожня
+     * @throws InvalidFieldValueException якщо назва null або порожня
      */
     public Company(String name) {
         this.name = requireName(name);
@@ -41,7 +41,7 @@ public class Company {
      * Встановлює назву компанії.
      *
      * @param name нова назва, не порожня
-     * @throws IllegalArgumentException якщо назва null або порожня
+     * @throws InvalidFieldValueException якщо назва null або порожня
      */
     public void setName(String name) {
         this.name = requireName(name);
@@ -54,14 +54,15 @@ public class Company {
      *
      * @param emp      працівник, не null
      * @param quantity кількість, додатне число
-     * @throws IllegalArgumentException якщо працівник null або кількість не додатна
+     * @throws IllegalArgumentException   якщо працівник null
+     * @throws InvalidFieldValueException якщо кількість не додатна
      */
     public void addNewEmployee(Employee emp, int quantity) {
         if (emp == null) {
             throw new IllegalArgumentException("Працівник має бути заданий.");
         }
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Кількість має бути додатним числом.");
+            throw new InvalidFieldValueException("Кількість має бути додатним числом.");
         }
         int index = employees.indexOf(emp);
         if (index == -1) {
@@ -78,24 +79,23 @@ public class Company {
      *
      * @param existingEmployee працівник, якого треба змінити
      * @param newEmployee      працівник з новими даними, не null
-     * @return true, якщо працівника знайдено і змінено, false, якщо його немає в компанії
-     * @throws IllegalArgumentException якщо новий працівник null або такий самий працівник
-     *                                  уже є в компанії окремим записом
+     * @throws IllegalArgumentException   якщо новий працівник null
+     * @throws EmployeeNotFoundException  якщо працівника, якого треба змінити, немає в компанії
+     * @throws DuplicateEmployeeException якщо такий самий працівник уже є в компанії окремим записом
      */
-    public boolean update(Employee existingEmployee, Employee newEmployee) {
+    public void update(Employee existingEmployee, Employee newEmployee) {
         if (newEmployee == null) {
             throw new IllegalArgumentException("Працівник має бути заданий.");
         }
         int index = employees.indexOf(existingEmployee);
         if (index == -1) {
-            return false;
+            throw new EmployeeNotFoundException("Працівника не знайдено в компанії.");
         }
         int sameIndex = employees.indexOf(newEmployee);
         if (sameIndex != -1 && sameIndex != index) {
-            throw new IllegalArgumentException("Такий працівник уже є в компанії.");
+            throw new DuplicateEmployeeException("Такий працівник уже є в компанії.");
         }
         employees.set(index, newEmployee);
-        return true;
     }
 
     /**
@@ -103,16 +103,15 @@ public class Company {
      * Працівник шукається за {@link Employee#equals(Object)}.
      *
      * @param existingEmployee працівник, якого треба видалити
-     * @return true, якщо працівника знайдено і видалено, false, якщо його немає в компанії
+     * @throws EmployeeNotFoundException якщо працівника немає в компанії
      */
-    public boolean delete(Employee existingEmployee) {
+    public void delete(Employee existingEmployee) {
         int index = employees.indexOf(existingEmployee);
         if (index == -1) {
-            return false;
+            throw new EmployeeNotFoundException("Працівника не знайдено в компанії.");
         }
         employees.remove(index);
         quantities.remove(index);
-        return true;
     }
 
     /**
@@ -253,11 +252,11 @@ public class Company {
      *
      * @param name назва для перевірки
      * @return назва без пробілів по краях
-     * @throws IllegalArgumentException якщо назва null або порожня
+     * @throws InvalidFieldValueException якщо назва null або порожня
      */
     private static String requireName(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Поле \"Назва компанії\" не може бути порожнім.");
+            throw new InvalidFieldValueException("Поле \"Назва компанії\" не може бути порожнім.");
         }
         return name.trim();
     }
