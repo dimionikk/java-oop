@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Тести класу {@link Company}: створення, додавання працівників з урахуванням кількості,
- * захист колекції від змін ззовні і методи пошуку, зокрема за UUID.
+ * захист колекції від змін ззовні, методи пошуку, зокрема за UUID, оновлення і видалення.
  */
 class CompanyTest {
 
@@ -265,6 +265,108 @@ class CompanyTest {
         Company company = companyWith(employees());
 
         assertNull(company.findByUuid(UUID.randomUUID()));
+    }
+
+    /**
+     * Оновлення замінює працівника на тому самому місці новим об'єктом,
+     * а кількість працівника зберігається.
+     */
+    @Test
+    void shouldUpdateEmployeeAndKeepQuantity() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees);
+        Employee existing = employees.get(1);
+        company.addNewEmployee(existing, 2);
+        Employee updated = existing.clone();
+        updated.setSalary(35000.0);
+
+        assertTrue(company.update(existing, updated));
+
+        assertSame(updated, company.getEmployees().get(1));
+        assertEquals(5, company.getEmployees().size());
+        assertEquals(3, company.getQuantity(updated));
+        assertEquals(0, company.getQuantity(existing));
+    }
+
+    /**
+     * Якщо працівника немає в компанії або компанія порожня, оновлення повертає false
+     * і нічого не змінює.
+     */
+    @Test
+    void shouldReturnFalseWhenUpdatedEmployeeNotFound() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees.subList(0, 3));
+        Company emptyCompany = new Company("IT Solutions");
+        Employee missing = employees.get(4);
+        Employee updated = missing.clone();
+        updated.setAge(36);
+
+        assertFalse(company.update(missing, updated));
+        assertFalse(emptyCompany.update(missing, updated));
+
+        assertEquals(employees.subList(0, 3), company.getEmployees());
+        assertTrue(emptyCompany.getEmployees().isEmpty());
+    }
+
+    /**
+     * Новий працівник null або працівник, який уже є в компанії окремим записом,
+     * спричиняють виняток, і компанія не змінюється.
+     */
+    @Test
+    void shouldThrowExceptionWhenNewEmployeeIsNullOrDuplicate() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees);
+
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                company.update(employees.get(0), null);
+            }
+        });
+        assertThrows(IllegalArgumentException.class, new Executable() {
+            @Override
+            public void execute() {
+                company.update(employees.get(0), employees.get(2).clone());
+            }
+        });
+
+        assertEquals(employees, company.getEmployees());
+    }
+
+    /**
+     * Видалення прибирає працівника разом з його кількістю,
+     * а кількості інших працівників не зсуваються.
+     */
+    @Test
+    void shouldDeleteEmployeeWithQuantity() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees);
+        company.addNewEmployee(employees.get(1), 1);
+        company.addNewEmployee(employees.get(2), 4);
+
+        assertTrue(company.delete(employees.get(1)));
+
+        assertEquals(4, company.getEmployees().size());
+        assertFalse(company.getEmployees().contains(employees.get(1)));
+        assertEquals(0, company.getQuantity(employees.get(1)));
+        assertEquals(5, company.getQuantity(employees.get(2)));
+    }
+
+    /**
+     * Якщо працівника немає в компанії або компанія порожня, видалення повертає false
+     * і нічого не змінює.
+     */
+    @Test
+    void shouldReturnFalseWhenDeletedEmployeeNotFound() {
+        List<Employee> employees = employees();
+        Company company = companyWith(employees.subList(0, 3));
+        Company emptyCompany = new Company("IT Solutions");
+
+        assertFalse(company.delete(employees.get(4)));
+        assertFalse(emptyCompany.delete(employees.get(4)));
+
+        assertEquals(employees.subList(0, 3), company.getEmployees());
+        assertTrue(emptyCompany.getEmployees().isEmpty());
     }
 
     /**
