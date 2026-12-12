@@ -8,10 +8,10 @@ import java.util.Scanner;
 import java.util.UUID;
 
 /**
- * Консольний драйвер програми: головне меню для пошуку, створення і модифікації працівників
+ * Консольний драйвер програми: головне меню для пошуку, створення, модифікації і видалення працівників
  * та виведення їх списку, зокрема відсортованого. Під час пошуку і сортування користувач обирає критерій,
- * під час створення — тип працівника і кількість, під час модифікації — працівника і атрибут;
- * з усіх підменю можна повернутися до головного меню.
+ * під час створення — тип працівника і кількість, під час модифікації — працівника і атрибут,
+ * під час видалення — працівника; з усіх підменю можна повернутися до головного меню.
  * Усі працівники зберігаються в об'єкті {@link Company}, який зчитується з файлу
  * під час запуску і записується назад під час виходу.
  */
@@ -47,6 +47,7 @@ public class Main {
             System.out.println("3 - Вивести всіх працівників");
             System.out.println("4 - Вивести відсортованих працівників");
             System.out.println("5 - Модифікувати працівника");
+            System.out.println("6 - Видалити працівника");
             System.out.println("0 - Вихід");
             int choice = readInt(scanner, "Ваш вибір: ");
 
@@ -56,6 +57,7 @@ public class Main {
                 case 3 -> printCompany(company);
                 case 4 -> showSortMenu(scanner, company);
                 case 5 -> modifyEmployee(scanner, company);
+                case 6 -> deleteEmployee(scanner, company);
                 case 0 -> {
                     EmployeeFileStorage.saveCompany(company, FILE_NAME);
                     System.out.println("Роботу завершено.");
@@ -396,6 +398,25 @@ public class Main {
             return false;
         }
         return true;
+    }
+
+    /**
+     * Дає обрати працівника і видаляє його з компанії через {@link Company#delete(Employee)}
+     * разом з його кількістю.
+     *
+     * @param scanner джерело введення
+     * @param company компанія, з якої видаляється працівник
+     */
+    private static void deleteEmployee(Scanner scanner, Company company) {
+        Employee existing = chooseEmployee(scanner, company);
+        if (existing == null) {
+            return;
+        }
+        if (company.delete(existing)) {
+            System.out.println("Працівника видалено.");
+        } else {
+            System.out.println("Працівника не знайдено.");
+        }
     }
 
     /**
