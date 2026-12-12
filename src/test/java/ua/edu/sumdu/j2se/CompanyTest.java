@@ -280,7 +280,7 @@ class CompanyTest {
         Employee updated = existing.clone();
         updated.setSalary(35000.0);
 
-        assertTrue(company.update(existing, updated));
+        company.update(existing, updated);
 
         assertSame(updated, company.getEmployees().get(1));
         assertEquals(5, company.getEmployees().size());
@@ -289,11 +289,11 @@ class CompanyTest {
     }
 
     /**
-     * Якщо працівника немає в компанії або компанія порожня, оновлення повертає false
-     * і нічого не змінює.
+     * Якщо працівника немає в компанії або компанія порожня, оновлення кидає
+     * {@link EmployeeNotFoundException} і нічого не змінює.
      */
     @Test
-    void shouldReturnFalseWhenUpdatedEmployeeNotFound() {
+    void shouldThrowEmployeeNotFoundExceptionWhenUpdatingMissingEmployee() {
         List<Employee> employees = employees();
         Company company = companyWith(employees.subList(0, 3));
         Company emptyCompany = new Company("IT Solutions");
@@ -301,16 +301,27 @@ class CompanyTest {
         Employee updated = missing.clone();
         updated.setAge(36);
 
-        assertFalse(company.update(missing, updated));
-        assertFalse(emptyCompany.update(missing, updated));
+        assertThrows(EmployeeNotFoundException.class, new Executable() {
+            @Override
+            public void execute() {
+                company.update(missing, updated);
+            }
+        });
+        assertThrows(EmployeeNotFoundException.class, new Executable() {
+            @Override
+            public void execute() {
+                emptyCompany.update(missing, updated);
+            }
+        });
 
         assertEquals(employees.subList(0, 3), company.getEmployees());
         assertTrue(emptyCompany.getEmployees().isEmpty());
     }
 
     /**
-     * Новий працівник null або працівник, який уже є в компанії окремим записом,
-     * спричиняють виняток, і компанія не змінюється.
+     * Новий працівник null спричиняє {@link IllegalArgumentException}, а працівник,
+     * який уже є в компанії окремим записом, — {@link DuplicateEmployeeException}.
+     * Компанія при цьому не змінюється.
      */
     @Test
     void shouldThrowExceptionWhenNewEmployeeIsNullOrDuplicate() {
@@ -323,7 +334,7 @@ class CompanyTest {
                 company.update(employees.get(0), null);
             }
         });
-        assertThrows(IllegalArgumentException.class, new Executable() {
+        assertThrows(DuplicateEmployeeException.class, new Executable() {
             @Override
             public void execute() {
                 company.update(employees.get(0), employees.get(2).clone());
@@ -344,7 +355,7 @@ class CompanyTest {
         company.addNewEmployee(employees.get(1), 1);
         company.addNewEmployee(employees.get(2), 4);
 
-        assertTrue(company.delete(employees.get(1)));
+        company.delete(employees.get(1));
 
         assertEquals(4, company.getEmployees().size());
         assertFalse(company.getEmployees().contains(employees.get(1)));
@@ -353,17 +364,27 @@ class CompanyTest {
     }
 
     /**
-     * Якщо працівника немає в компанії або компанія порожня, видалення повертає false
-     * і нічого не змінює.
+     * Якщо працівника немає в компанії або компанія порожня, видалення кидає
+     * {@link EmployeeNotFoundException} і нічого не змінює.
      */
     @Test
-    void shouldReturnFalseWhenDeletedEmployeeNotFound() {
+    void shouldThrowEmployeeNotFoundExceptionWhenDeletingMissingEmployee() {
         List<Employee> employees = employees();
         Company company = companyWith(employees.subList(0, 3));
         Company emptyCompany = new Company("IT Solutions");
 
-        assertFalse(company.delete(employees.get(4)));
-        assertFalse(emptyCompany.delete(employees.get(4)));
+        assertThrows(EmployeeNotFoundException.class, new Executable() {
+            @Override
+            public void execute() {
+                company.delete(employees.get(4));
+            }
+        });
+        assertThrows(EmployeeNotFoundException.class, new Executable() {
+            @Override
+            public void execute() {
+                emptyCompany.delete(employees.get(4));
+            }
+        });
 
         assertEquals(employees.subList(0, 3), company.getEmployees());
         assertTrue(emptyCompany.getEmployees().isEmpty());

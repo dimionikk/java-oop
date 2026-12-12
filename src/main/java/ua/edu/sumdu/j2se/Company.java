@@ -79,24 +79,23 @@ public class Company {
      *
      * @param existingEmployee працівник, якого треба змінити
      * @param newEmployee      працівник з новими даними, не null
-     * @return true, якщо працівника знайдено і змінено, false, якщо його немає в компанії
-     * @throws IllegalArgumentException якщо новий працівник null або такий самий працівник
-     *                                  уже є в компанії окремим записом
+     * @throws IllegalArgumentException   якщо новий працівник null
+     * @throws EmployeeNotFoundException  якщо працівника, якого треба змінити, немає в компанії
+     * @throws DuplicateEmployeeException якщо такий самий працівник уже є в компанії окремим записом
      */
-    public boolean update(Employee existingEmployee, Employee newEmployee) {
+    public void update(Employee existingEmployee, Employee newEmployee) {
         if (newEmployee == null) {
             throw new IllegalArgumentException("Працівник має бути заданий.");
         }
         int index = employees.indexOf(existingEmployee);
         if (index == -1) {
-            return false;
+            throw new EmployeeNotFoundException("Працівника не знайдено в компанії.");
         }
         int sameIndex = employees.indexOf(newEmployee);
         if (sameIndex != -1 && sameIndex != index) {
-            throw new IllegalArgumentException("Такий працівник уже є в компанії.");
+            throw new DuplicateEmployeeException("Такий працівник уже є в компанії.");
         }
         employees.set(index, newEmployee);
-        return true;
     }
 
     /**
@@ -104,16 +103,15 @@ public class Company {
      * Працівник шукається за {@link Employee#equals(Object)}.
      *
      * @param existingEmployee працівник, якого треба видалити
-     * @return true, якщо працівника знайдено і видалено, false, якщо його немає в компанії
+     * @throws EmployeeNotFoundException якщо працівника немає в компанії
      */
-    public boolean delete(Employee existingEmployee) {
+    public void delete(Employee existingEmployee) {
         int index = employees.indexOf(existingEmployee);
         if (index == -1) {
-            return false;
+            throw new EmployeeNotFoundException("Працівника не знайдено в компанії.");
         }
         employees.remove(index);
         quantities.remove(index);
-        return true;
     }
 
     /**

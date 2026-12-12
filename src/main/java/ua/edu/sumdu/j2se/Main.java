@@ -329,13 +329,10 @@ public class Main {
             if (!changeAttribute(scanner, updated)) {
                 return;
             }
-            if (company.update(existing, updated)) {
-                System.out.println("Працівника змінено:");
-                System.out.println(updated + ", кількість: " + company.getQuantity(updated));
-            } else {
-                System.out.println("Працівника не знайдено.");
-            }
-        } catch (IllegalArgumentException e) {
+            company.update(existing, updated);
+            System.out.println("Працівника змінено:");
+            System.out.println(updated + ", кількість: " + company.getQuantity(updated));
+        } catch (InvalidFieldValueException | EmployeeNotFoundException | DuplicateEmployeeException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
     }
@@ -412,10 +409,11 @@ public class Main {
         if (existing == null) {
             return;
         }
-        if (company.delete(existing)) {
+        try {
+            company.delete(existing);
             System.out.println("Працівника видалено.");
-        } else {
-            System.out.println("Працівника не знайдено.");
+        } catch (EmployeeNotFoundException e) {
+            System.out.println("Помилка: " + e.getMessage());
         }
     }
 
