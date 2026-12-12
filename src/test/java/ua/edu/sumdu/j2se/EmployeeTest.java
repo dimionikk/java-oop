@@ -11,7 +11,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Тести класу {@link Employee}: перевірка вхідних даних, UUID, виведення,
+ * Тести класу {@link Employee}: перевірка вхідних даних, UUID, виведення, копіювання,
  * порівняння за ім'ям і сортування списку працівників.
  */
 class EmployeeTest {
@@ -154,6 +154,37 @@ class EmployeeTest {
         employee.setSalary(45000.0);
 
         assertEquals(uuid, employee.getUuid());
+    }
+
+    /**
+     * Копія працівника має той самий клас, ті самі дані і той самий UUID,
+     * але є окремим об'єктом.
+     */
+    @Test
+    void shouldCloneEmployeeWithSameDataAndUuid() {
+        Employee anna = new Intern("Анна", Position.DEVELOPER, 20, 15000.0, "anna@mail.com", 6, "СумДУ");
+
+        Employee copy = anna.clone();
+
+        assertNotSame(anna, copy);
+        assertEquals(Intern.class, copy.getClass());
+        assertEquals(anna, copy);
+        assertEquals(anna.getUuid(), copy.getUuid());
+    }
+
+    /**
+     * Зміна копії не змінює оригінал.
+     */
+    @Test
+    void shouldNotChangeOriginalWhenCloneChanged() {
+        TeamLead maksym = new TeamLead("Максим", Position.DEVELOPER, 35, 60000.0, "maksym@mail.com", 20000.0, 5);
+
+        TeamLead copy = (TeamLead) maksym.clone();
+        copy.setSalary(70000.0);
+        copy.setTeamSize(8);
+
+        assertEquals(60000.0, maksym.getSalary());
+        assertEquals(5, maksym.getTeamSize());
     }
 
     /**

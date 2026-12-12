@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * Усі значення перевіряються в конструкторі та сетерах,
  * тому об'єкт не може містити некоректних даних.
  */
-public abstract class Employee implements Comparable<Employee>, Identifiable {
+public abstract class Employee implements Comparable<Employee>, Identifiable, Cloneable {
     /** Роздільник полів у рядку файлу. */
     public static final String SEPARATOR = ";";
 
@@ -186,6 +186,22 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
                 SEPARATOR + age +
                 SEPARATOR + salary +
                 SEPARATOR + email;
+    }
+
+    /**
+     * Створює копію працівника того самого класу з такими самими даними і тим самим UUID.
+     * Поля працівника є числами або незмінними об'єктами (String, UUID, enum),
+     * тому зміна копії не впливає на оригінал.
+     *
+     * @return копія працівника
+     */
+    @Override
+    public Employee clone() {
+        try {
+            return (Employee) super.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
+        }
     }
 
     /**

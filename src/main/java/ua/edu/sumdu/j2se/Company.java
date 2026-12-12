@@ -9,7 +9,9 @@ import java.util.UUID;
  * Компанія з назвою і колекцією працівників.
  * Для кожного працівника зберігається кількість однакових записів:
  * кількість працівника з індексом i лежить у списку кількостей під тим самим індексом.
- * Працівники додаються лише через {@link #addNewEmployee(Employee, int)}.
+ * Працівники додаються, змінюються і видаляються лише через методи компанії:
+ * {@link #addNewEmployee(Employee, int)}, {@link #update(Employee, Employee)}
+ * і {@link #delete(Employee)}.
  */
 public class Company {
     private String name;
@@ -68,6 +70,49 @@ public class Company {
         } else {
             quantities.set(index, quantities.get(index) + quantity);
         }
+    }
+
+    /**
+     * Замінює наявного працівника новим. Наявний працівник шукається
+     * за {@link Employee#equals(Object)}, його кількість зберігається.
+     *
+     * @param existingEmployee працівник, якого треба змінити
+     * @param newEmployee      працівник з новими даними, не null
+     * @return true, якщо працівника знайдено і змінено, false, якщо його немає в компанії
+     * @throws IllegalArgumentException якщо новий працівник null або такий самий працівник
+     *                                  уже є в компанії окремим записом
+     */
+    public boolean update(Employee existingEmployee, Employee newEmployee) {
+        if (newEmployee == null) {
+            throw new IllegalArgumentException("Працівник має бути заданий.");
+        }
+        int index = employees.indexOf(existingEmployee);
+        if (index == -1) {
+            return false;
+        }
+        int sameIndex = employees.indexOf(newEmployee);
+        if (sameIndex != -1 && sameIndex != index) {
+            throw new IllegalArgumentException("Такий працівник уже є в компанії.");
+        }
+        employees.set(index, newEmployee);
+        return true;
+    }
+
+    /**
+     * Видаляє працівника з компанії разом з його кількістю.
+     * Працівник шукається за {@link Employee#equals(Object)}.
+     *
+     * @param existingEmployee працівник, якого треба видалити
+     * @return true, якщо працівника знайдено і видалено, false, якщо його немає в компанії
+     */
+    public boolean delete(Employee existingEmployee) {
+        int index = employees.indexOf(existingEmployee);
+        if (index == -1) {
+            return false;
+        }
+        employees.remove(index);
+        quantities.remove(index);
+        return true;
     }
 
     /**
