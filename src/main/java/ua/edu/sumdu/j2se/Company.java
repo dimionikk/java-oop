@@ -22,7 +22,7 @@ public class Company {
      * Створює компанію без працівників.
      *
      * @param name назва компанії, не порожня
-     * @throws IllegalArgumentException якщо назва null або порожня
+     * @throws InvalidFieldValueException якщо назва null або порожня
      */
     public Company(String name) {
         this.name = requireName(name);
@@ -41,7 +41,7 @@ public class Company {
      * Встановлює назву компанії.
      *
      * @param name нова назва, не порожня
-     * @throws IllegalArgumentException якщо назва null або порожня
+     * @throws InvalidFieldValueException якщо назва null або порожня
      */
     public void setName(String name) {
         this.name = requireName(name);
@@ -54,14 +54,15 @@ public class Company {
      *
      * @param emp      працівник, не null
      * @param quantity кількість, додатне число
-     * @throws IllegalArgumentException якщо працівник null або кількість не додатна
+     * @throws IllegalArgumentException   якщо працівник null
+     * @throws InvalidFieldValueException якщо кількість не додатна
      */
     public void addNewEmployee(Employee emp, int quantity) {
         if (emp == null) {
             throw new IllegalArgumentException("Працівник має бути заданий.");
         }
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Кількість має бути додатним числом.");
+            throw new InvalidFieldValueException("Кількість має бути додатним числом.");
         }
         int index = employees.indexOf(emp);
         if (index == -1) {
@@ -253,11 +254,11 @@ public class Company {
      *
      * @param name назва для перевірки
      * @return назва без пробілів по краях
-     * @throws IllegalArgumentException якщо назва null або порожня
+     * @throws InvalidFieldValueException якщо назва null або порожня
      */
     private static String requireName(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Поле \"Назва компанії\" не може бути порожнім.");
+            throw new InvalidFieldValueException("Поле \"Назва компанії\" не може бути порожнім.");
         }
         return name.trim();
     }

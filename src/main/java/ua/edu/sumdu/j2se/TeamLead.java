@@ -19,7 +19,7 @@ public class TeamLead extends FullTimeEmployee {
      * @param email    email у форматі name@domain.com
      * @param bonus    річна премія, невід'ємне скінченне число
      * @param teamSize кількість людей у команді, додатне число
-     * @throws IllegalArgumentException якщо хоча б один параметр некоректний
+     * @throws InvalidFieldValueException якщо хоча б один параметр некоректний
      */
     public TeamLead(String name, Position position, int age, double salary, String email,
                     double bonus, int teamSize) {
@@ -40,7 +40,7 @@ public class TeamLead extends FullTimeEmployee {
      * Встановлює кількість людей у команді.
      *
      * @param teamSize нова кількість людей у команді, додатне число
-     * @throws IllegalArgumentException якщо кількість не додатна
+     * @throws InvalidFieldValueException якщо кількість не додатна
      */
     public void setTeamSize(int teamSize) {
         this.teamSize = requireTeamSize(teamSize);
@@ -105,11 +105,11 @@ public class TeamLead extends FullTimeEmployee {
      *
      * @param teamSize кількість для перевірки
      * @return та сама кількість
-     * @throws IllegalArgumentException якщо кількість не додатна
+     * @throws InvalidFieldValueException якщо кількість не додатна
      */
     private static int requireTeamSize(int teamSize) {
         if (teamSize <= 0) {
-            throw new IllegalArgumentException("Кількість людей у команді має бути додатним числом.");
+            throw new InvalidFieldValueException("Кількість людей у команді має бути додатним числом.");
         }
         return teamSize;
     }

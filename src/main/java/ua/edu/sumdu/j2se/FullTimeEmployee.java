@@ -18,7 +18,7 @@ public class FullTimeEmployee extends Employee {
      * @param salary   зарплата, невід'ємне скінченне число
      * @param email    email у форматі name@domain.com
      * @param bonus    річна премія, невід'ємне скінченне число
-     * @throws IllegalArgumentException якщо хоча б один параметр некоректний
+     * @throws InvalidFieldValueException якщо хоча б один параметр некоректний
      */
     public FullTimeEmployee(String name, Position position, int age, double salary, String email,
                             double bonus) {
@@ -39,7 +39,7 @@ public class FullTimeEmployee extends Employee {
      * Встановлює річну премію.
      *
      * @param bonus нова річна премія, невід'ємне скінченне число
-     * @throws IllegalArgumentException якщо премія від'ємна, NaN або нескінченна
+     * @throws InvalidFieldValueException якщо премія від'ємна, NaN або нескінченна
      */
     public void setBonus(double bonus) {
         this.bonus = requireBonus(bonus);
@@ -103,11 +103,11 @@ public class FullTimeEmployee extends Employee {
      *
      * @param bonus премія для перевірки
      * @return та сама премія
-     * @throws IllegalArgumentException якщо премія від'ємна, NaN або нескінченна
+     * @throws InvalidFieldValueException якщо премія від'ємна, NaN або нескінченна
      */
     private static double requireBonus(double bonus) {
         if (!Double.isFinite(bonus) || bonus < 0) {
-            throw new IllegalArgumentException("Премія має бути невід'ємним числом.");
+            throw new InvalidFieldValueException("Премія має бути невід'ємним числом.");
         }
         return bonus;
     }

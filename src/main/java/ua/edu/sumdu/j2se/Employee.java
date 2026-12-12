@@ -56,7 +56,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      * @param age      вік від 16 до 100
      * @param salary   зарплата, невід'ємне скінченне число
      * @param email    email у форматі name@domain.com
-     * @throws IllegalArgumentException якщо хоча б один параметр некоректний
+     * @throws InvalidFieldValueException якщо хоча б один параметр некоректний
      */
     public Employee(String name, Position position, int age, double salary, String email) {
         this.uuid = UUID.randomUUID();
@@ -90,7 +90,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      * Встановлює ім'я працівника.
      *
      * @param name нове ім'я, не порожнє
-     * @throws IllegalArgumentException якщо ім'я null або порожнє
+     * @throws InvalidFieldValueException якщо ім'я null або порожнє
      */
     public void setName(String name) {
         this.name = requireText(name, "Ім'я");
@@ -109,7 +109,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      * Встановлює посаду працівника.
      *
      * @param position нова посада, не null
-     * @throws IllegalArgumentException якщо посада null
+     * @throws InvalidFieldValueException якщо посада null
      */
     public void setPosition(Position position) {
         this.position = requirePosition(position);
@@ -128,7 +128,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      * Встановлює вік працівника.
      *
      * @param age новий вік від 16 до 100
-     * @throws IllegalArgumentException якщо вік поза межами
+     * @throws InvalidFieldValueException якщо вік поза межами
      */
     public void setAge(int age) {
         this.age = requireAge(age);
@@ -147,7 +147,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      * Встановлює зарплату працівника.
      *
      * @param salary нова зарплата, невід'ємне скінченне число
-     * @throws IllegalArgumentException якщо зарплата від'ємна, NaN або нескінченна
+     * @throws InvalidFieldValueException якщо зарплата від'ємна, NaN або нескінченна
      */
     public void setSalary(double salary) {
         this.salary = requireSalary(salary);
@@ -166,7 +166,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      * Встановлює email працівника.
      *
      * @param email новий email у форматі name@domain.com
-     * @throws IllegalArgumentException якщо email порожній або має неправильний формат
+     * @throws InvalidFieldValueException якщо email порожній або має неправильний формат
      */
     public void setEmail(String email) {
         this.email = requireEmail(email);
@@ -269,11 +269,11 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      * @param value     рядок для перевірки
      * @param fieldName назва поля для повідомлення про помилку
      * @return рядок без пробілів по краях
-     * @throws IllegalArgumentException якщо рядок null або порожній
+     * @throws InvalidFieldValueException якщо рядок null або порожній
      */
     private static String requireText(String value, String fieldName) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("Поле \"" + fieldName + "\" не може бути порожнім.");
+            throw new InvalidFieldValueException("Поле \"" + fieldName + "\" не може бути порожнім.");
         }
         return value.trim();
     }
@@ -283,11 +283,11 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      *
      * @param position посада для перевірки
      * @return та сама посада
-     * @throws IllegalArgumentException якщо посада null
+     * @throws InvalidFieldValueException якщо посада null
      */
     private static Position requirePosition(Position position) {
         if (position == null) {
-            throw new IllegalArgumentException("Посада має бути задана.");
+            throw new InvalidFieldValueException("Посада має бути задана.");
         }
         return position;
     }
@@ -297,11 +297,11 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      *
      * @param age вік для перевірки
      * @return той самий вік
-     * @throws IllegalArgumentException якщо вік менший за 16 або більший за 100
+     * @throws InvalidFieldValueException якщо вік менший за 16 або більший за 100
      */
     private static int requireAge(int age) {
         if (age < MIN_AGE || age > MAX_AGE) {
-            throw new IllegalArgumentException("Вік має бути від " + MIN_AGE + " до " + MAX_AGE + ".");
+            throw new InvalidFieldValueException("Вік має бути від " + MIN_AGE + " до " + MAX_AGE + ".");
         }
         return age;
     }
@@ -311,11 +311,11 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      *
      * @param salary зарплата для перевірки
      * @return та сама зарплата
-     * @throws IllegalArgumentException якщо зарплата від'ємна, NaN або нескінченна
+     * @throws InvalidFieldValueException якщо зарплата від'ємна, NaN або нескінченна
      */
     private static double requireSalary(double salary) {
         if (!Double.isFinite(salary) || salary < 0) {
-            throw new IllegalArgumentException("Зарплата має бути невід'ємним числом.");
+            throw new InvalidFieldValueException("Зарплата має бути невід'ємним числом.");
         }
         return salary;
     }
@@ -325,12 +325,12 @@ public abstract class Employee implements Comparable<Employee>, Identifiable, Cl
      *
      * @param email email для перевірки
      * @return email без пробілів по краях
-     * @throws IllegalArgumentException якщо email порожній або має неправильний формат
+     * @throws InvalidFieldValueException якщо email порожній або має неправильний формат
      */
     private static String requireEmail(String email) {
         String value = requireText(email, "Email");
         if (!EMAIL_PATTERN.matcher(value).matches()) {
-            throw new IllegalArgumentException("Email має бути у форматі name@domain.com.");
+            throw new InvalidFieldValueException("Email має бути у форматі name@domain.com.");
         }
         return value;
     }
