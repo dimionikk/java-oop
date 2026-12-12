@@ -74,8 +74,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==================================================");
-        System.out.println("Практична робота №17");
-        System.out.println("Тема: Модифікація та видалення елементів у колекціях");
+        System.out.println("Практична робота №18");
+        System.out.println("Тема: Власні винятки та автотести для перевірки винятків");
         System.out.println("Варіант: 4 (облік працівників)");
         System.out.println("Виконав: студент гр. ІН-41/2 Образцов Д.Є.");
         System.out.println("==================================================");
