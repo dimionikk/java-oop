@@ -8,10 +8,10 @@ import java.util.Scanner;
 import java.util.UUID;
 
 /**
- * Консольний драйвер програми: головне меню для пошуку, створення працівників
- * і виведення їх списку, зокрема відсортованого. Під час пошуку і сортування користувач обирає критерій,
- * під час створення — тип працівника і кількість; з усіх підменю можна повернутися
- * до головного меню.
+ * Консольний драйвер програми: головне меню для пошуку, створення і модифікації працівників
+ * та виведення їх списку, зокрема відсортованого. Під час пошуку і сортування користувач обирає критерій,
+ * під час створення — тип працівника і кількість, під час модифікації — працівника і атрибут;
+ * з усіх підменю можна повернутися до головного меню.
  * Усі працівники зберігаються в об'єкті {@link Company}, який зчитується з файлу
  * під час запуску і записується назад під час виходу.
  */
@@ -46,6 +46,7 @@ public class Main {
             System.out.println("2 - Створити працівника");
             System.out.println("3 - Вивести всіх працівників");
             System.out.println("4 - Вивести відсортованих працівників");
+            System.out.println("5 - Модифікувати працівника");
             System.out.println("0 - Вихід");
             int choice = readInt(scanner, "Ваш вибір: ");
 
@@ -54,6 +55,7 @@ public class Main {
                 case 2 -> showCreateMenu(scanner, company);
                 case 3 -> printCompany(company);
                 case 4 -> showSortMenu(scanner, company);
+                case 5 -> modifyEmployee(scanner, company);
                 case 0 -> {
                     EmployeeFileStorage.saveCompany(company, FILE_NAME);
                     System.out.println("Роботу завершено.");
@@ -278,6 +280,122 @@ public class Main {
             Employee employee = employees.get(i);
             System.out.println((i + 1) + ". " + employee + ", кількість: " + company.getQuantity(employee));
         }
+    }
+
+    /**
+     * Виводить список працівників з номерами і зчитує номер обраного.
+     * Пункт 0 повертає до головного меню без вибору.
+     *
+     * @param scanner джерело введення
+     * @param company компанія, з якої обирається працівник
+     * @return обраний працівник або null, якщо список порожній, обрано 0 або номера немає у списку
+     */
+    private static Employee chooseEmployee(Scanner scanner, Company company) {
+        List<Employee> employees = company.getEmployees();
+        if (employees.isEmpty()) {
+            System.out.println("Список порожній.");
+            return null;
+        }
+        printEmployees(company, employees);
+        int number = readInt(scanner, "Номер працівника (0 - назад): ");
+        if (number == 0) {
+            System.out.println("Повернення до головного меню.");
+            return null;
+        }
+        if (number < 1 || number > employees.size()) {
+            System.out.println("Працівника з таким номером не знайдено.");
+            return null;
+        }
+        return employees.get(number - 1);
+    }
+
+    /**
+     * Дає обрати працівника і атрибут, зчитує нове значення і змінює працівника
+     * через {@link Company#update(Employee, Employee)}. Нове значення записується в копію працівника,
+     * тому при некоректному значенні працівник у компанії не змінюється.
+     *
+     * @param scanner джерело введення
+     * @param company компанія, у якій змінюється працівник
+     */
+    private static void modifyEmployee(Scanner scanner, Company company) {
+        Employee existing = chooseEmployee(scanner, company);
+        if (existing == null) {
+            return;
+        }
+        Employee updated = existing.clone();
+        try {
+            if (!changeAttribute(scanner, updated)) {
+                return;
+            }
+            if (company.update(existing, updated)) {
+                System.out.println("Працівника змінено:");
+                System.out.println(updated + ", кількість: " + company.getQuantity(updated));
+            } else {
+                System.out.println("Працівника не знайдено.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Показує атрибути працівника з урахуванням його типу, зчитує номер атрибута і нове значення
+     * та записує його через сетер. Пункт 0 повертає до головного меню без змін.
+     *
+     * @param scanner  джерело введення
+     * @param employee працівник, атрибут якого змінюється
+     * @return true, якщо атрибут змінено, false, якщо обрано 0 або такого атрибута немає
+     * @throws IllegalArgumentException якщо нове значення не проходить перевірку в сетері
+     */
+    private static boolean changeAttribute(Scanner scanner, Employee employee) {
+        System.out.println();
+        System.out.println("Атрибут для зміни:");
+        System.out.println("1 - Ім'я");
+        System.out.println("2 - Посада");
+        System.out.println("3 - Вік");
+        System.out.println("4 - Зарплата");
+        System.out.println("5 - Email");
+        if (employee instanceof ContractEmployee) {
+            System.out.println("6 - Термін контракту (місяців)");
+        }
+        if (employee instanceof FullTimeEmployee) {
+            System.out.println("6 - Річна премія");
+        }
+        if (employee instanceof Intern) {
+            System.out.println("7 - Навчальний заклад");
+        }
+        if (employee instanceof TeamLead) {
+            System.out.println("7 - Кількість людей у команді");
+        }
+        System.out.println("0 - Назад");
+        int choice = readInt(scanner, "Ваш вибір: ");
+
+        if (choice == 1) {
+            employee.setName(readText(scanner, "  Нове ім'я: "));
+        } else if (choice == 2) {
+            employee.setPosition(readPosition(scanner));
+        } else if (choice == 3) {
+            employee.setAge(readInt(scanner, "  Новий вік: "));
+        } else if (choice == 4) {
+            employee.setSalary(readDouble(scanner, "  Нова зарплата: "));
+        } else if (choice == 5) {
+            employee.setEmail(readText(scanner, "  Новий email: "));
+        } else if (choice == 6 && employee instanceof ContractEmployee contractEmployee) {
+            contractEmployee.setContractMonths(readInt(scanner, "  Новий термін контракту (місяців): "));
+        } else if (choice == 6 && employee instanceof FullTimeEmployee fullTimeEmployee) {
+            fullTimeEmployee.setBonus(readDouble(scanner, "  Нова річна премія: "));
+        } else if (choice == 7 && employee instanceof Intern intern) {
+            intern.setUniversity(readText(scanner, "  Новий навчальний заклад: "));
+        } else if (choice == 7 && employee instanceof TeamLead teamLead) {
+            teamLead.setTeamSize(readInt(scanner, "  Нова кількість людей у команді: "));
+        } else if (choice == 0) {
+            System.out.println("Повернення до головного меню.");
+            return false;
+        } else {
+            System.out.println("Немає такого атрибута.");
+            return false;
+        }
+        return true;
     }
 
     /**
